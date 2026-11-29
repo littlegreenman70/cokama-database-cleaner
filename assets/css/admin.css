@@ -1,0 +1,20 @@
+.iwiedc-progress {
+	height: 8px;
+	background: #dcdcde;
+	border-radius: 4px;
+	max-width: 32rem;
+	margin: 0.5rem 0 1rem;
+}
+.iwiedc-progress span {
+	display: block;
+	height: 8px;
+	width: 0;
+	background: #2271b1;
+	border-radius: 4px;
+}
+#iwiedc-preview {
+	margin: 1.5rem 0;
+}
+#iwiedc-error {
+	margin: 1rem 0;
+}

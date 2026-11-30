@@ -753,7 +753,7 @@ final class Categories {
 			return 0;
 		}
 		$sql = 'SELECT COUNT(*) ' . $built['from_where'];
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $built['args'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- table names and IN placeholders built from registered taxonomies.
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $built['args'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names and IN placeholders built from registered taxonomies.
 	}
 
 	/**
@@ -775,7 +775,7 @@ final class Categories {
 		$sql .= ' AND ( tr.object_id > %d OR ( tr.object_id = %d AND tr.term_taxonomy_id > %d ) )';
 		$sql .= ' ORDER BY tr.object_id ASC, tr.term_taxonomy_id ASC LIMIT %d OFFSET %d';
 		$args = array_merge( $built['args'], array( $after, $after, $after_ttid, $limit, $offset ) );
-		return self::as_rows( $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- table names and IN placeholders built from registered taxonomies.
+		return self::as_rows( $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names and IN placeholders built from registered taxonomies.
 	}
 
 	/**

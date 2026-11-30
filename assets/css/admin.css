@@ -18,3 +18,11 @@
 #iwiedc-error {
 	margin: 1rem 0;
 }
+#iwiedc-scan .iwiedc-count .spinner {
+	float: none;
+	margin: 0;
+}
+#iwiedc-scan .description {
+	display: inline-block;
+	max-width: 40rem;
+}

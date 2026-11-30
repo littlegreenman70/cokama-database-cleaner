@@ -15,6 +15,8 @@ final class Settings {
 	const OPTION = 'iwiedc_settings';
 
 	/**
+	 * Return default settings.
+	 *
 	 * @return array<string,mixed>
 	 */
 	public static function defaults() {
@@ -26,6 +28,8 @@ final class Settings {
 	}
 
 	/**
+	 * Store defaults when the option is missing.
+	 *
 	 * @return void
 	 */
 	public static function defaults_if_missing() {
@@ -35,6 +39,8 @@ final class Settings {
 	}
 
 	/**
+	 * Return stored settings merged with defaults.
+	 *
 	 * @return array<string,mixed>
 	 */
 	public static function get() {
@@ -42,10 +48,34 @@ final class Settings {
 		if ( ! is_array( $stored ) ) {
 			$stored = array();
 		}
-		return array_merge( self::defaults(), $stored );
+		$out                        = array_merge( self::defaults(), $stored );
+		$out['schedule_categories'] = self::filter_schedule_categories(
+			isset( $out['schedule_categories'] ) && is_array( $out['schedule_categories'] ) ? $out['schedule_categories'] : array()
+		);
+		return $out;
 	}
 
 	/**
+	 * Keep only low-risk schedule categories.
+	 *
+	 * @param array<int,string> $cats Categories.
+	 * @return array<int,string>
+	 */
+	public static function filter_schedule_categories( $cats ) {
+		$out     = array();
+		$allowed = Categories::schedule_ids();
+		foreach ( $cats as $cat ) {
+			$key = sanitize_key( (string) $cat );
+			if ( in_array( $key, $allowed, true ) ) {
+				$out[] = $key;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Sanitize posted settings.
+	 *
 	 * @param array<string,mixed> $input Raw.
 	 * @return array<string,mixed>
 	 */
@@ -59,12 +89,7 @@ final class Settings {
 		}
 		$cats = array();
 		if ( isset( $input['schedule_categories'] ) && is_array( $input['schedule_categories'] ) ) {
-			foreach ( $input['schedule_categories'] as $cat ) {
-				$key = sanitize_key( (string) $cat );
-				if ( in_array( $key, Categories::deletable_ids(), true ) ) {
-					$cats[] = $key;
-				}
-			}
+			$cats = self::filter_schedule_categories( $input['schedule_categories'] );
 		}
 		if ( ! $cats ) {
 			$cats = array( Categories::EXPIRED_TRANSIENTS );
@@ -72,11 +97,13 @@ final class Settings {
 		return array(
 			'keep_revisions'      => $keep,
 			'schedule'            => ! empty( $input['schedule'] ),
-			'schedule_categories' => array_values( array_unique( $cats ) ),
+			'schedule_categories' => $cats,
 		);
 	}
 
 	/**
+	 * Save settings and enable or clear the weekly schedule.
+	 *
 	 * @param array<string,mixed> $settings Settings.
 	 * @return void
 	 */

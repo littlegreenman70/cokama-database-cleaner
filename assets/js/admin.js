@@ -2,6 +2,8 @@
 	'use strict';
 
 	var cfg = window.iwiedcAdmin || {};
+	var previewed = {};
+	var counted = {};
 
 	function noticeEl() {
 		return document.getElementById('iwiedc-error');
@@ -35,6 +37,14 @@
 		});
 	}
 
+	function str(key) {
+		return (cfg.strings && cfg.strings[key]) || '';
+	}
+
+	function labelFor(id) {
+		return (cfg.labels && cfg.labels[id]) || id;
+	}
+
 	function selectedCats() {
 		return $('.iwiedc-cat:checked')
 			.map(function () {
@@ -43,8 +53,32 @@
 			.get();
 	}
 
+	function selectedCounts() {
+		var counts = {};
+		$('.iwiedc-cat:checked').each(function () {
+			var id = this.value;
+			counts[id] = counted[id] || 0;
+		});
+		return counts;
+	}
+
+	function selectedTotal() {
+		var total = 0;
+		var counts = selectedCounts();
+		Object.keys(counts).forEach(function (id) {
+			total += counts[id];
+		});
+		return total;
+	}
+
 	function updateCleanButton() {
-		var ready = selectedCats().length > 0 && $('#iwiedc-backup').is(':checked');
+		var cats = selectedCats();
+		var ready = cats.length > 0 && $('#iwiedc-backup').is(':checked');
+		cats.forEach(function (id) {
+			if (!previewed[id]) {
+				ready = false;
+			}
+		});
 		$('#iwiedc-clean').prop('disabled', !ready);
 	}
 
@@ -95,13 +129,26 @@
 			return;
 		}
 		box.hidden = false;
-		var html = '<h2>Clean finished</h2><ul>';
+		var html = '<h2>' + esc(str('finished')) + '</h2><ul>';
 		var removed = (job && job.removed) || {};
+		var labels = (job && job.labels) || {};
 		Object.keys(removed).forEach(function (id) {
-			html += '<li>' + esc(id) + ': ' + esc(removed[id]) + '</li>';
+			html += '<li>' + esc(labels[id] || labelFor(id)) + ': ' + esc(removed[id]) + '</li>';
 		});
 		html += '</ul>';
+		var warnings = (job && job.warnings) || {};
+		Object.keys(warnings).forEach(function (id) {
+			html += '<p>' + esc(warnings[id]) + '</p>';
+		});
 		box.innerHTML = html;
+	}
+
+	function formatConfirm(total, labels) {
+		return str('confirmClean')
+			.replace('%1$d', String(total))
+			.replace('%2$s', labels)
+			.replace('%d', String(total))
+			.replace('%s', labels);
 	}
 
 	var running = false;
@@ -115,11 +162,16 @@
 				if (!res || !res.success) {
 					running = false;
 					$('#iwiedc-resume').prop('disabled', false);
-					showError((cfg.strings && cfg.strings.ajaxFailed) || '');
+					showError((res && res.data && res.data.message) || str('ajaxFailed'));
 					return;
 				}
 				var d = res.data || {};
-				setBar(d.percent || 0, d.done ? (cfg.strings && cfg.strings.done) : (cfg.strings && cfg.strings.running));
+				if (d.expired) {
+					running = false;
+					showError(str('expiredJob'));
+					return;
+				}
+				setBar(d.percent || 0, d.done ? str('done') : str('running'));
 				if (d.done) {
 					running = false;
 					showResults(d);
@@ -134,23 +186,90 @@
 			});
 	}
 
+	function loadCount(row) {
+		var id = row.getAttribute('data-category');
+		var cell = row.querySelector('.iwiedc-count');
+		post('iwiedc_count', { category: id })
+			.done(function (res) {
+				if (!res || !res.success) {
+					cell.textContent = str('countFailed');
+					showError(str('countNotice'));
+					return;
+				}
+				var n = (res.data && res.data.count) || 0;
+				counted[id] = parseInt(n, 10) || 0;
+				cell.textContent = String(counted[id]);
+			})
+			.fail(function (jqXHR, textStatus) {
+				cell.textContent = str('countFailed');
+				showError(failMessage(jqXHR, textStatus) || str('countNotice'));
+			});
+	}
+
+	function loadReport(table) {
+		var id = table.getAttribute('data-iwiedc-report');
+		post('iwiedc_preview', { category: id })
+			.done(function (res) {
+				var body = table.querySelector('tbody');
+				body.innerHTML = '';
+				if (!res || !res.success) {
+					body.innerHTML = '<tr><td>' + esc(str('countFailed')) + '</td></tr>';
+					showError(str('countNotice'));
+					return;
+				}
+				var rows = (res.data && res.data.rows) || [];
+				if (!rows.length) {
+					body.innerHTML = '<tr><td>' + esc(str('none')) + '</td></tr>';
+					return;
+				}
+				rows.forEach(function (row) {
+					var tr = document.createElement('tr');
+					var label = document.createElement('td');
+					var bytes = document.createElement('td');
+					label.textContent = row.k || '';
+					bytes.textContent = row.bytes != null ? String(row.bytes) : '';
+					tr.appendChild(label);
+					tr.appendChild(bytes);
+					body.appendChild(tr);
+				});
+			})
+			.fail(function (jqXHR, textStatus) {
+				var body = table.querySelector('tbody');
+				body.innerHTML = '<tr><td>' + esc(str('countFailed')) + '</td></tr>';
+				showError(failMessage(jqXHR, textStatus) || str('countNotice'));
+			});
+	}
+
 	$(function () {
 		$(document).on('change', '.iwiedc-cat, #iwiedc-backup', updateCleanButton);
 		updateCleanButton();
 
+		document.querySelectorAll('#iwiedc-scan tr[data-category]').forEach(loadCount);
+		document.querySelectorAll('[data-iwiedc-report]').forEach(loadReport);
+
 		$(document).on('click', '[data-iwiedc-preview]', function () {
 			hideError();
-			post('iwiedc_preview', { category: $(this).data('iwiedc-preview') })
+			var id = $(this).data('iwiedc-preview');
+			post('iwiedc_preview', { category: id })
 				.done(function (res) {
 					if (!res || !res.success) {
-						showError((cfg.strings && cfg.strings.ajaxFailed) || '');
+						showError(str('ajaxFailed'));
 						return;
 					}
+					previewed[id] = true;
+					var row = document.querySelector('#iwiedc-scan tr[data-category="' + id + '"]');
+					if (row) {
+						var box = row.querySelector('.iwiedc-cat');
+						if (box) {
+							box.disabled = false;
+						}
+					}
+					updateCleanButton();
 					var d = res.data || {};
 					var rows = d.rows || [];
 					var html = '<h3>' + esc(d.label || '') + '</h3><table class="widefat striped"><tbody>';
 					if (!rows.length) {
-						html += '<tr><td>None.</td></tr>';
+						html += '<tr><td>' + esc(str('none')) + '</td></tr>';
 					}
 					rows.forEach(function (row) {
 						html += '<tr>';
@@ -160,9 +279,9 @@
 						html += '</tr>';
 					});
 					html += '</tbody></table>';
-					var box = document.getElementById('iwiedc-preview');
-					box.hidden = false;
-					box.innerHTML = html;
+					var previewBox = document.getElementById('iwiedc-preview');
+					previewBox.hidden = false;
+					previewBox.innerHTML = html;
 				})
 				.fail(function (jqXHR, textStatus) {
 					showError(failMessage(jqXHR, textStatus));
@@ -179,24 +298,40 @@
 
 		$('#iwiedc-clean').on('click', function () {
 			hideError();
-			if (!$('#iwiedc-backup').is(':checked') || selectedCats().length === 0) {
-				showError((cfg.strings && cfg.strings.needBackup) || '');
+			var cats = selectedCats();
+			if (!$('#iwiedc-backup').is(':checked') || cats.length === 0) {
+				showError(str('needBackup'));
+				return;
+			}
+			var missing = cats.filter(function (id) {
+				return !previewed[id];
+			});
+			if (missing.length) {
+				showError(str('needPreview'));
+				return;
+			}
+			var labels = cats.map(labelFor).join(', ');
+			if (!window.confirm(formatConfirm(selectedTotal(), labels))) {
 				return;
 			}
 			running = true;
 			$('#iwiedc-clean').prop('disabled', true);
 			$('#iwiedc-resume').prop('disabled', true);
-			post('iwiedc_clean_start', { backup: 1, categories: selectedCats() })
+			post('iwiedc_clean_start', {
+				backup: 1,
+				categories: cats,
+				counts: selectedCounts()
+			})
 				.done(function (res) {
 					if (!res || !res.success) {
 						running = false;
 						updateCleanButton();
 						$('#iwiedc-resume').prop('disabled', false);
-						showError((res && res.data && res.data.message) || (cfg.strings && cfg.strings.ajaxFailed) || '');
+						showError((res && res.data && res.data.message) || str('ajaxFailed'));
 						return;
 					}
 					var d = res.data || {};
-					setBar(d.percent || 0, cfg.strings && cfg.strings.running);
+					setBar(d.percent || 0, str('running'));
 					if (d.done) {
 						running = false;
 						showResults(d);
@@ -220,7 +355,13 @@
 					if (!res || !res.success) {
 						running = false;
 						$('#iwiedc-resume').prop('disabled', false);
-						showError((cfg.strings && cfg.strings.ajaxFailed) || '');
+						showError((res && res.data && res.data.message) || str('expiredJob'));
+						return;
+					}
+					var d = res.data || {};
+					if (d.expired) {
+						running = false;
+						showError(str('expiredJob'));
 						return;
 					}
 					window.setTimeout(tick, 400);

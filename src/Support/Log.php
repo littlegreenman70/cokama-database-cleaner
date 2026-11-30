@@ -1,6 +1,6 @@
 <?php
 /**
- * Last 20 clean runs (DC7).
+ * Last 20 clean runs.
  *
  * @package IWorksIE\DatabaseCleaner
  */
@@ -16,6 +16,8 @@ final class Log {
 	const MAX    = 20;
 
 	/**
+	 * Return stored log entries.
+	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function all() {
@@ -24,6 +26,8 @@ final class Log {
 	}
 
 	/**
+	 * Append one log entry and keep the last 20.
+	 *
 	 * @param array<string,mixed> $entry Entry.
 	 * @return void
 	 */

@@ -1,6 +1,6 @@
 <?php
 /**
- * Stream INSERT statements for rows that would be removed (DC4).
+ * Stream INSERT statements for rows this clean would remove, plus related rows.
  *
  * @package IWorksIE\DatabaseCleaner
  */
@@ -8,7 +8,7 @@
 namespace IWorksIE\DatabaseCleaner\Support;
 
 /**
- * SQL download.
+ * SQL undo-file download.
  */
 final class SqlExport {
 
@@ -26,7 +26,7 @@ final class SqlExport {
 	}
 
 	/**
-	 * One INSERT for a row.
+	 * Build one INSERT for a row.
 	 *
 	 * @param string              $table Table name already prefixed.
 	 * @param array<string,mixed> $row   Assoc row.
@@ -43,112 +43,309 @@ final class SqlExport {
 	}
 
 	/**
+	 * Stream an undo file to the browser and exit.
+	 *
 	 * @param array<int,string> $categories Categories.
 	 * @return void
 	 */
 	public static function stream( $categories ) {
+		if ( function_exists( 'set_time_limit' ) ) {
+			// Allow a long download; the END marker shows if the stream was cut off.
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- streaming an undo file may take longer than max_execution_time.
+			set_time_limit( 0 );
+		}
 		nocache_headers();
 		header( 'Content-Type: application/sql; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="iworksie-database-cleaner-' . gmdate( 'Ymd-His' ) . '.sql"' );
-
-		echo "-- iWorks.ie Database Cleaner export\n";
-		echo "-- Restore with care. These INSERTs put back rows that were about to be removed.\n\n";
-
-		foreach ( $categories as $id ) {
-			$id = sanitize_key( (string) $id );
-			if ( ! in_array( $id, Categories::deletable_ids(), true ) ) {
-				continue;
-			}
-			echo '-- ' . esc_html( Categories::label( $id ) ) . "\n";
-			$offset = 0;
-			while ( true ) {
-				$rows = Categories::rows( $id, $offset, Categories::BATCH );
-				if ( ! is_array( $rows ) || ! $rows ) {
-					break;
-				}
-				foreach ( $rows as $row ) {
-					$full = self::full_row( $id, $row );
-					if ( $full ) {
-						echo self::insert_row( $full['table'], $full['row'] ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SQL download, values quoted.
-					}
-				}
-				$offset += Categories::BATCH;
-				if ( count( $rows ) < Categories::BATCH ) {
-					break;
-				}
-			}
-			echo "\n";
-		}
+		self::write( $categories );
 		exit;
 	}
 
 	/**
+	 * Return the undo file as a string (for tests).
+	 *
+	 * @param array<int,string> $categories Categories.
+	 * @return string
+	 */
+	public static function dump( $categories ) {
+		ob_start();
+		self::write( $categories );
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Write the undo file to the current output buffer.
+	 *
+	 * @param array<int,string> $categories Categories.
+	 * @return void
+	 */
+	public static function write( $categories ) {
+		echo "-- iWorks.ie Database Cleaner undo file\n";
+		echo "-- This is an undo file for the rows this clean removes, not a full backup.\n";
+		echo "-- Take a full database backup through your host or a backup plugin first.\n";
+		echo "-- Attachment files on disk are not included.\n\n";
+
+		$count = 0;
+		try {
+			foreach ( $categories as $id ) {
+				$id = sanitize_key( (string) $id );
+				if ( ! in_array( $id, Categories::deletable_ids(), true ) ) {
+					continue;
+				}
+				if ( ! Categories::user_can_run( $id ) ) {
+					continue;
+				}
+				echo '-- ' . esc_html( Categories::label( $id ) ) . "\n";
+				$after      = 0;
+				$after_ttid = 0;
+				while ( true ) {
+					$rows = Categories::rows( $id, 0, Categories::BATCH, $after, $after_ttid );
+					if ( ! is_array( $rows ) || ! $rows ) {
+						break;
+					}
+					foreach ( $rows as $row ) {
+						$count     += self::write_row_tree( $id, $row );
+						$after      = isset( $row['id'] ) ? (int) $row['id'] : $after;
+						$after_ttid = isset( $row['term_taxonomy_id'] ) ? (int) $row['term_taxonomy_id'] : $after_ttid;
+					}
+					if ( count( $rows ) < Categories::BATCH ) {
+						break;
+					}
+				}
+				echo "\n";
+			}
+			echo '-- END OF EXPORT, ' . (int) $count . " rows\n";
+		} catch ( \Throwable $e ) {
+			echo '-- EXPORT FAILED: ' . esc_html( $e->getMessage() ) . "\n";
+		}
+	}
+
+	/**
+	 * Write the eligible row plus related rows. Returns how many INSERTs were written.
+	 *
 	 * @param string              $id  Category.
 	 * @param array<string,mixed> $row Preview row.
-	 * @return array{table:string,row:array<string,mixed>}|null
+	 * @return int
 	 */
-	private static function full_row( $id, $row ) {
+	private static function write_row_tree( $id, $row ) {
 		global $wpdb;
 		$rid = isset( $row['id'] ) ? (int) $row['id'] : 0;
+		$n   = 0;
+
 		if ( Categories::EXPIRED_TRANSIENTS === $id && isset( $row['k'] ) ) {
-			$opt = $wpdb->get_row( $wpdb->prepare( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name = %s", (string) $row['k'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			return $opt ? array(
-				'table' => $wpdb->options,
-				'row'   => $opt,
-			) : null;
+			$n += self::write_option_pair( (string) $row['k'] );
+			return $n;
+		}
+		if ( Categories::EXPIRED_SITE_TRANSIENTS === $id && isset( $row['k'] ) ) {
+			$n += self::write_sitemeta_pair( (string) $row['k'] );
+			return $n;
 		}
 		if ( Categories::ORPHANED_POSTMETA === $id && $rid ) {
-			$meta = $wpdb->get_row( $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id = %d", $rid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			return $meta ? array(
-				'table' => $wpdb->postmeta,
-				'row'   => $meta,
-			) : null;
+			return self::write_one( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepare() already applied.
 		}
 		if ( Categories::ORPHANED_COMMENTMETA === $id && $rid ) {
-			$meta = $wpdb->get_row( $wpdb->prepare( "SELECT meta_id, comment_id, meta_key, meta_value FROM {$wpdb->commentmeta} WHERE meta_id = %d", $rid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			return $meta ? array(
-				'table' => $wpdb->commentmeta,
-				'row'   => $meta,
-			) : null;
+			return self::write_one( $wpdb->commentmeta, $wpdb->prepare( "SELECT meta_id, comment_id, meta_key, meta_value FROM {$wpdb->commentmeta} WHERE meta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
 		if ( Categories::ORPHANED_TERM_REL === $id ) {
-			return array(
-				'table' => $wpdb->term_relationships,
-				'row'   => array(
-					'object_id'        => $rid,
-					'term_taxonomy_id' => isset( $row['term_taxonomy_id'] ) ? (int) $row['term_taxonomy_id'] : 0,
-					'term_order'       => 0,
-				),
+			$rel = array(
+				'object_id'        => $rid,
+				'term_taxonomy_id' => isset( $row['term_taxonomy_id'] ) ? (int) $row['term_taxonomy_id'] : 0,
+				'term_order'       => isset( $row['term_order'] ) ? (int) $row['term_order'] : 0,
 			);
+			self::emit_insert( $wpdb->term_relationships, $rel );
+			return 1;
 		}
 		if ( Categories::ORPHANED_USERMETA === $id && $rid ) {
-			$meta = $wpdb->get_row( $wpdb->prepare( "SELECT umeta_id, user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE umeta_id = %d", $rid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			return $meta ? array(
-				'table' => $wpdb->usermeta,
-				'row'   => $meta,
-			) : null;
+			return self::write_one( $wpdb->usermeta, $wpdb->prepare( "SELECT umeta_id, user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE umeta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
 		if ( in_array( $id, array( Categories::OLD_REVISIONS, Categories::OLD_AUTODRAFTS, Categories::OLD_TRASH_POSTS ), true ) && $rid ) {
-			$post = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID = %d", $rid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			return $post ? array(
-				'table' => $wpdb->posts,
-				'row'   => $post,
-			) : null;
+			return self::write_post_tree( $rid );
 		}
 		if ( in_array( $id, array( Categories::SPAM_COMMENTS, Categories::OLD_TRASH_COMMENTS ), true ) && $rid ) {
-			$comment = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->comments} WHERE comment_ID = %d", $rid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			return $comment ? array(
-				'table' => $wpdb->comments,
-				'row'   => $comment,
-			) : null;
+			return self::write_comment_tree( $rid );
 		}
 		if ( Categories::EXPIRED_OEMBED === $id && $rid ) {
-			$meta = $wpdb->get_row( $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id = %d", $rid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			return $meta ? array(
-				'table' => $wpdb->postmeta,
-				'row'   => $meta,
-			) : null;
+			return self::write_oembed_pair( $row );
 		}
-		return null;
+		return 0;
+	}
+
+	/**
+	 * Write a post and its meta, term relationships, comments and comment meta.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return int
+	 */
+	private static function write_post_tree( $post_id ) {
+		global $wpdb;
+		$n    = 0;
+		$post = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID = %d", $post_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		self::assert_db();
+		if ( ! is_array( $post ) ) {
+			return 0;
+		}
+		self::emit_insert( $wpdb->posts, $post );
+		++$n;
+		$n       += self::write_all( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d ORDER BY meta_id ASC", $post_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$n       += self::write_all( $wpdb->term_relationships, $wpdb->prepare( "SELECT object_id, term_taxonomy_id, term_order FROM {$wpdb->term_relationships} WHERE object_id = %d ORDER BY term_taxonomy_id ASC", $post_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$comments = $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM {$wpdb->comments} WHERE comment_post_ID = %d ORDER BY comment_ID ASC", $post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		self::assert_db();
+		if ( is_array( $comments ) ) {
+			foreach ( $comments as $comment_id ) {
+				$n += self::write_comment_tree( (int) $comment_id );
+			}
+		}
+		return $n;
+	}
+
+	/**
+	 * Write a comment and its meta.
+	 *
+	 * @param int $comment_id Comment ID.
+	 * @return int
+	 */
+	private static function write_comment_tree( $comment_id ) {
+		global $wpdb;
+		$n       = 0;
+		$comment = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->comments} WHERE comment_ID = %d", $comment_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		self::assert_db();
+		if ( ! is_array( $comment ) ) {
+			return 0;
+		}
+		self::emit_insert( $wpdb->comments, $comment );
+		++$n;
+		$n += self::write_all( $wpdb->commentmeta, $wpdb->prepare( "SELECT meta_id, comment_id, meta_key, meta_value FROM {$wpdb->commentmeta} WHERE comment_id = %d ORDER BY meta_id ASC", $comment_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $n;
+	}
+
+	/**
+	 * Write a timeout option and its matching value option.
+	 *
+	 * @param string $timeout_name Timeout option name.
+	 * @return int
+	 */
+	private static function write_option_pair( $timeout_name ) {
+		global $wpdb;
+		$n          = 0;
+		$value_name = '';
+		if ( 0 === strpos( $timeout_name, '_site_transient_timeout_' ) ) {
+			$value_name = '_site_transient_' . substr( $timeout_name, strlen( '_site_transient_timeout_' ) );
+		} elseif ( 0 === strpos( $timeout_name, '_transient_timeout_' ) ) {
+			$value_name = '_transient_' . substr( $timeout_name, strlen( '_transient_timeout_' ) );
+		}
+		$n += self::write_one( $wpdb->options, $wpdb->prepare( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name = %s", $timeout_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		if ( $value_name ) {
+			$n += self::write_one( $wpdb->options, $wpdb->prepare( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name = %s", $value_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+		return $n;
+	}
+
+	/**
+	 * Write a timeout sitemeta row and its matching value row.
+	 *
+	 * @param string $timeout_name Timeout meta key.
+	 * @return int
+	 */
+	private static function write_sitemeta_pair( $timeout_name ) {
+		global $wpdb;
+		$n          = 0;
+		$value_name = '';
+		if ( 0 === strpos( $timeout_name, '_site_transient_timeout_' ) ) {
+			$value_name = '_site_transient_' . substr( $timeout_name, strlen( '_site_transient_timeout_' ) );
+		}
+		$site_id = function_exists( 'get_current_network_id' ) ? (int) get_current_network_id() : 1;
+		$n      += self::write_one( $wpdb->sitemeta, $wpdb->prepare( "SELECT meta_id, site_id, meta_key, meta_value FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", $site_id, $timeout_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		if ( $value_name ) {
+			$n += self::write_one( $wpdb->sitemeta, $wpdb->prepare( "SELECT meta_id, site_id, meta_key, meta_value FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", $site_id, $value_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+		return $n;
+	}
+
+	/**
+	 * Write an oEmbed timeout row and its matching cache row.
+	 *
+	 * @param array<string,mixed> $row Timeout row.
+	 * @return int
+	 */
+	private static function write_oembed_pair( $row ) {
+		global $wpdb;
+		$rid = isset( $row['id'] ) ? (int) $row['id'] : 0;
+		$n   = self::write_one( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$key = isset( $row['k'] ) ? (string) $row['k'] : '';
+		if ( 0 !== strpos( $key, '_oembed_time_' ) ) {
+			return $n;
+		}
+		$cache_key = '_oembed_' . substr( $key, strlen( '_oembed_time_' ) );
+		$post_id   = isset( $row['post_id'] ) ? (int) $row['post_id'] : 0;
+		if ( $post_id < 1 ) {
+			return $n;
+		}
+		$n += self::write_one( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s LIMIT 1", $post_id, $cache_key ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $n;
+	}
+
+	/**
+	 * Write every row from a prepared SELECT.
+	 *
+	 * @param string $table Prefixed table.
+	 * @param string $sql   Prepared SQL.
+	 * @return int
+	 */
+	private static function write_all( $table, $sql ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- caller passed prepare().
+		self::assert_db();
+		$n = 0;
+		if ( ! is_array( $rows ) ) {
+			return 0;
+		}
+		foreach ( $rows as $row ) {
+			self::emit_insert( $table, $row );
+			++$n;
+		}
+		return $n;
+	}
+
+	/**
+	 * Write one row from a prepared SELECT.
+	 *
+	 * @param string $table Prefixed table.
+	 * @param string $sql   Prepared SQL.
+	 * @return int
+	 */
+	private static function write_one( $table, $sql ) {
+		global $wpdb;
+		$row = $wpdb->get_row( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- caller passed prepare().
+		self::assert_db();
+		if ( ! is_array( $row ) ) {
+			return 0;
+		}
+		self::emit_insert( $table, $row );
+		return 1;
+	}
+
+	/**
+	 * Echo one INSERT line.
+	 *
+	 * @param string              $table Prefixed table.
+	 * @param array<string,mixed> $row   Row.
+	 * @return void
+	 */
+	private static function emit_insert( $table, $row ) {
+		echo self::insert_row( $table, $row ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SQL download, values quoted.
+	}
+
+	/**
+	 * Stop the export if the last query failed.
+	 *
+	 * @return void
+	 * @throws \RuntimeException When $wpdb reports an error.
+	 */
+	private static function assert_db() {
+		global $wpdb;
+		$error = (string) $wpdb->last_error;
+		if ( '' !== $error ) {
+			throw new \RuntimeException( esc_html( $error ) );
+		}
 	}
 }

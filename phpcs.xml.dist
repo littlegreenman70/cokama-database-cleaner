@@ -18,7 +18,6 @@
 
 	<rule ref="WordPress">
 		<exclude name="WordPress.Files.FileName"/>
-		<exclude name="Generic.Commenting.DocComment.MissingShort"/>
 		<exclude name="Generic.Commenting.DocComment.ShortNotCapital"/>
 	</rule>
 

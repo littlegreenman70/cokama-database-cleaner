@@ -1,6 +1,6 @@
 <?php
 /**
- * Scan, preview, clean, SQL export, uninstall (DC).
+ * Scan, preview, clean and uninstall.
  *
  * @package IWorksIE\DatabaseCleaner
  */
@@ -19,11 +19,18 @@ use WP_UnitTestCase;
 final class ScanCleanUninstallTest extends WP_UnitTestCase {
 
 	/**
+	 * Scan, preview and clean leave near-misses in place.
+	 *
 	 * @return void
 	 */
 	public function test_scan_preview_clean_leaves_near_misses() {
 		global $wpdb;
 		Installer::activate( false );
+		$user = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $user );
+		if ( is_multisite() ) {
+			grant_super_admin( $user );
+		}
 
 		set_transient( 'iwiedc_alive', 'yes', HOUR_IN_SECONDS );
 		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_timeout_iwiedc_dead', 'option_value' => '1', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -52,11 +59,18 @@ final class ScanCleanUninstallTest extends WP_UnitTestCase {
 		);
 		self::factory()->post->create( array( 'post_status' => 'auto-draft', 'post_date' => gmdate( 'Y-m-d H:i:s' ) ) );
 
-		self::factory()->comment->create( array( 'comment_approved' => 'spam', 'comment_post_ID' => $post->ID ) );
+		self::factory()->comment->create(
+			array(
+				'comment_approved' => 'spam',
+				'comment_post_ID'  => $post->ID,
+				'comment_date'     => gmdate( 'Y-m-d H:i:s', time() - 16 * DAY_IN_SECONDS ),
+				'comment_date_gmt' => gmdate( 'Y-m-d H:i:s', time() - 16 * DAY_IN_SECONDS ),
+			)
+		);
 
 		$wpdb->insert( $wpdb->commentmeta, array( 'comment_id' => 999999002, 'meta_key' => 'orphan_c', 'meta_value' => 'x' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert( $wpdb->usermeta, array( 'user_id' => 999999003, 'meta_key' => 'orphan_u', 'meta_value' => 'x' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$wpdb->insert( $wpdb->term_relationships, array( 'object_id' => 999999004, 'term_taxonomy_id' => 1, 'term_order' => 0 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->insert( $wpdb->term_relationships, array( 'object_id' => 999999004, 'term_taxonomy_id' => 1, 'term_order' => 4 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		add_post_meta( $post->ID, '_oembed_time_dead', (string) ( time() - ( 2 * DAY_IN_SECONDS ) ) );
 		add_post_meta( $post->ID, '_oembed_dead', 'cached' );
 
@@ -78,19 +92,22 @@ final class ScanCleanUninstallTest extends WP_UnitTestCase {
 		$sql = SqlExport::insert_row( $wpdb->postmeta, $orphan );
 		$this->assertStringContainsString( 'INSERT INTO', $sql );
 
-		Job::start(
-			array(
-				Categories::EXPIRED_TRANSIENTS,
-				Categories::ORPHANED_POSTMETA,
-				Categories::ORPHANED_COMMENTMETA,
-				Categories::ORPHANED_USERMETA,
-				Categories::ORPHANED_TERM_REL,
-				Categories::OLD_REVISIONS,
-				Categories::OLD_AUTODRAFTS,
-				Categories::SPAM_COMMENTS,
-				Categories::EXPIRED_OEMBED,
-			)
+		$cats = array(
+			Categories::EXPIRED_TRANSIENTS,
+			Categories::ORPHANED_POSTMETA,
+			Categories::ORPHANED_COMMENTMETA,
+			Categories::ORPHANED_USERMETA,
+			Categories::ORPHANED_TERM_REL,
+			Categories::OLD_REVISIONS,
+			Categories::OLD_AUTODRAFTS,
+			Categories::SPAM_COMMENTS,
+			Categories::EXPIRED_OEMBED,
 		);
+		$confirmed = array();
+		foreach ( $cats as $id ) {
+			$confirmed[ $id ] = Categories::count( $id );
+		}
+		Job::start( $cats, $confirmed );
 		for ( $i = 0; $i < 40; $i++ ) {
 			$job = Job::tick();
 			if ( ! empty( $job['done'] ) ) {
@@ -114,12 +131,16 @@ final class ScanCleanUninstallTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Uninstall targets this prefix only and does not drop tables.
+	 *
 	 * @return void
 	 */
 	public function test_uninstall_file_targets_only_this_prefix() {
 		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/uninstall.php' );
-		$this->assertStringContainsString( "\$iwiedc_prefix = 'iwiedc_'", $src );
-		$this->assertStringContainsString( 'wp_clear_scheduled_hook( \'iwiedc_weekly\' )', $src );
+		$this->assertStringContainsString( 'Installer::uninstall', $src );
 		$this->assertStringNotContainsString( 'DROP TABLE', $src );
+		$installer = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/Support/Installer.php' );
+		$this->assertStringContainsString( "'iwiedc_'", $installer );
+		$this->assertStringContainsString( "'number' => 0", $installer );
 	}
 }

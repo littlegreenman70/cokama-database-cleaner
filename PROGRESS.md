@@ -2,9 +2,17 @@
 
 ## 2026-11-29
 
-- Repo: https://github.com/littlegreenman70/iworksie-database-cleaner
-- Branch `claude/iworksie-database-cleaner-1.0.0` from main (README + LICENSE only).
-- Scaffolded from the suite layout. Leftover `iwiesa` / `SecurityAudit` / `iwielc` / `LinkChecker`: zero.
-- DC1–DC8 in src/. No custom table. No OPTIMIZE TABLE.
-- Local: `composer lint` 12 files, PHPStan OK, unit 7 tests / 17 assertions, integration 2 tests / 25 assertions.
-- Next: push PR, wait for CI, Plugin Check on shipped zip, install on www.iworks.new, Playwright screenshots.
+- Repo: https://github.com/littlegreenman70/iworksie-database-cleaner (public)
+- PR: https://github.com/littlegreenman70/iworksie-database-cleaner/pull/1 OPEN, not merged
+- Final commit: `a0b2a1a3ce28546e0e756a61b296e5e2aed4d0bc`
+- CI: all 10 jobs green (PHP 8.3 quality, Integration, Plugin Check, PHP 7.4 syntax, Smoke 7.4/8.0/8.1/8.2/8.3/8.4)
+- Local: lint 12 files, PHPStan OK, unit 7/17, integration 2/25
+- Plugin Check on unzipped shipped zip: 0 errors, 0 warnings. SHA-256 `51f0fb795027b2efa53a79ca2c888f4ce8085e85487784c722c0bae2cf35a0e6`
+- Zip in `~/Downloads/iworksie-database-cleaner.zip` (same SHA). Installed 1.0.0 on www.iworks.new from zip, no `.git`
+- Playwright screens in `~/Downloads/iworks-new-plugins/screens/iworksie-database-cleaner/`
+- Home headers/robots unchanged after activation (Date only). debug.log mtime still 29 Nov 2026 19:05:25 GMT
+
+## 2026-11-30 (1.0.1 review fixes)
+
+- Starting code-review fix pass on branch `claude/iworksie-database-cleaner-1.0.0` / PR #1.
+- Live iworks.ie will not be touched. Target version 1.0.1. PHP 7.4.

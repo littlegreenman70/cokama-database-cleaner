@@ -16,3 +16,5 @@
 
 - Starting code-review fix pass on branch `claude/iworksie-database-cleaner-1.0.0` / PR #1.
 - Live iworks.ie will not be touched. Target version 1.0.1. PHP 7.4.
+- Fixes 1–10 in tree: cursor deletes, term-rel safety, network guards, confirmed cap, SQL related rows, AJAX counts, uninstall/schedule, L1–L9, docs, tests + multisite CI.
+- Local: `composer lint` clean, PHPStan OK, unit 10/31, integration 12/74 single-site (2 skipped), 12/84 multisite.

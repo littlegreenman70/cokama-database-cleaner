@@ -17,4 +17,9 @@
 - Starting code-review fix pass on branch `claude/iworksie-database-cleaner-1.0.0` / PR #1.
 - Live iworks.ie will not be touched. Target version 1.0.1. PHP 7.4.
 - Fixes 1–10 in tree: cursor deletes, term-rel safety, network guards, confirmed cap, SQL related rows, AJAX counts, uninstall/schedule, L1–L9, docs, tests + multisite CI.
-- Local: `composer lint` clean, PHPStan OK, unit 10/31, integration 12/74 single-site (2 skipped), 12/84 multisite.
+- Local: `composer lint` clean, PHPStan OK, PHPCompatibilityWP `7.4-` 12/12, unit 10/31, integration 12/74 single-site (2 skipped), 12/84 multisite.
+- Plugin Check on installed unzipped zip: `Success: Checks complete. No errors found.`
+- Zip SHA-256 `d17f186c85c2ed0ab75b571234dfc1e2f03e96e92fdaeffdb02880079ed9135d` (Downloads matches `build/`).
+- Installed 1.0.1 on www.iworks.new from that zip, no `.git`. Spin: 600 orphaned timeout rows removed, 0 remain.
+- Screens: `~/Downloads/iworks-new-plugins/screens/iworksie-database-cleaner/1.0.1/`
+- PR #1 not merged. Live iworks.ie not touched.

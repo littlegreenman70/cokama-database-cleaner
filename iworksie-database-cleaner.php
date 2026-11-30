@@ -3,7 +3,7 @@
  * Plugin Name:       iWorks.ie Database Cleaner
  * Plugin URI:        https://iworks.ie/wp-tools/database-cleaner/
  * Description:       Finds database clutter, shows a preview, and deletes only what you tick after you confirm a backup.
- * Version:           1.0.1
+ * Version:           1.2.19
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks.ie
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IWIEDC_VERSION', '1.0.1' );
+define( 'IWIEDC_VERSION', '1.2.19' );
 define( 'IWIEDC_FILE', __FILE__ );
 define( 'IWIEDC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'IWIEDC_URL', plugin_dir_url( __FILE__ ) );

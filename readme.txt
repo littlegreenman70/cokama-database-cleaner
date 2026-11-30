@@ -4,7 +4,7 @@ Tags: database, cleanup, transients, revisions, orphaned
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.2.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,7 +65,18 @@ Yes. There is no paid upgrade inside this plugin.
 
 No. It only reads and, when you ask, writes your own WordPress database.
 
+== Screenshots ==
+
+1. Scan with leftover categories still unticked. Nothing is deleted yet.
+2. Preview of sample rows in a category before you tick it.
+3. Clean stays off until you confirm a backup and download the SQL undo file.
+4. Results after a clean, with a last-20 log.
+5. Settings, including the optional weekly clean of low-risk categories.
+
 == Changelog ==
+
+= 1.2.19 =
+* Version aligned with the rest of the iWorks.ie suite. No functional changes.
 
 = 1.0.1 =
 * Stop the delete loop spinning when an object cache is in use, and count only rows that were actually removed.
@@ -79,6 +90,9 @@ No. It only reads and, when you ask, writes your own WordPress database.
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.19 =
+Version aligned with the rest of the iWorks.ie suite. No functional changes.
 
 = 1.0.1 =
 Safer deletes on cached and multisite installs. Take a full database backup before you clean.

@@ -13,3 +13,4 @@
 | 2026-11-30 | On multisite, orphaned user meta and expired site transients are network-admin on the main site only | `wp_users`, `wp_usermeta` and `wp_sitemeta` are shared. `manage_options` is not enough. |
 | 2026-11-30 | Weekly schedule is expired transients, expired oEmbed, and spam older than 15 days only | Those are the low-risk categories. A weekly run will not start while a manual job is unfinished. |
 | 2026-11-30 | A category stops if a batch removes 0 rows, or if the live count exceeds the confirmed count plus 10% (minimum 10 rows) | Stops infinite loops and deletes the user did not confirm. |
+| 2026-11-30 | Bump plugin and `Installer::VERSION` to 1.2.19 | Align with the suite. No functional changes. |

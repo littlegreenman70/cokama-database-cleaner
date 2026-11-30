@@ -23,3 +23,6 @@
 - Installed 1.0.1 on www.iworks.new from that zip, no `.git`. Spin: 600 orphaned timeout rows removed, 0 remain.
 - Screens: `~/Downloads/iworks-new-plugins/screens/iworksie-database-cleaner/1.0.1/`
 - PR #1 not merged. Live iworks.ie not touched.
+
+- Prompt 13: version aligned to 1.2.19 with the rest of the iWorks.ie suite. No functional changes.
+- Added `== Screenshots ==` captions for wordpress.org assets.

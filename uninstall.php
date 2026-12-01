@@ -1,24 +1,24 @@
 <?php
 /**
- * Uninstall cleanup for iWorks.ie Database Cleaner.
+ * Uninstall cleanup for Cokama Database Cleaner.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-$iwiedc_prefixed = __DIR__ . '/vendor-prefixed/autoload.php';
-if ( is_readable( $iwiedc_prefixed ) ) {
-	require_once $iwiedc_prefixed;
+$cokama_dc_prefixed = __DIR__ . '/vendor-prefixed/autoload.php';
+if ( is_readable( $cokama_dc_prefixed ) ) {
+	require_once $cokama_dc_prefixed;
 }
 
-$iwiedc_autoload = __DIR__ . '/vendor/autoload.php';
-if ( is_readable( $iwiedc_autoload ) ) {
-	require_once $iwiedc_autoload;
+$cokama_dc_autoload = __DIR__ . '/vendor/autoload.php';
+if ( is_readable( $cokama_dc_autoload ) ) {
+	require_once $cokama_dc_autoload;
 } else {
 	spl_autoload_register(
 		static function ( $class_name ) {
-			$prefix = 'IWorksIE\\DatabaseCleaner\\';
+			$prefix = 'Cokama\\DatabaseCleaner\\';
 			if ( 0 !== strpos( $class_name, $prefix ) ) {
 				return;
 			}
@@ -31,6 +31,6 @@ if ( is_readable( $iwiedc_autoload ) ) {
 	);
 }
 
-if ( class_exists( '\IWorksIE\DatabaseCleaner\Support\Installer' ) ) {
-	\IWorksIE\DatabaseCleaner\Support\Installer::uninstall();
+if ( class_exists( '\Cokama\DatabaseCleaner\Support\Installer' ) ) {
+	\Cokama\DatabaseCleaner\Support\Installer::uninstall();
 }

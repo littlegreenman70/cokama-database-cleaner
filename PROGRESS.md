@@ -26,3 +26,9 @@
 
 - Prompt 13: version aligned to 1.2.19 with the rest of the iWorks.ie suite. No functional changes.
 - Added `== Screenshots ==` captions for wordpress.org assets.
+
+## v1.2.20 Cokama rename (2026-12-01 Europe/Dublin)
+
+- Renamed to Cokama Database Cleaner (`cokama-database-cleaner`, `COKAMA_DC_`, `cokama_dc_`).
+- Shared core 1.3.0 (`cokama/tools-core`).
+- Path helpers use WordPress directory APIs. Output escaped late.

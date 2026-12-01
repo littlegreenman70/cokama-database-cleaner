@@ -2,19 +2,19 @@
 /**
  * Multisite network-category guards and uninstall.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Tests\Integration;
+namespace Cokama\DatabaseCleaner\Tests\Integration;
 
-use IWorksIE\DatabaseCleaner\Support\Categories;
-use IWorksIE\DatabaseCleaner\Support\Installer;
-use IWorksIE\DatabaseCleaner\Support\Scheduler;
+use Cokama\DatabaseCleaner\Support\Categories;
+use Cokama\DatabaseCleaner\Support\Installer;
+use Cokama\DatabaseCleaner\Support\Scheduler;
 use WP_UnitTestCase;
 
 /**
- * @covers \IWorksIE\DatabaseCleaner\Support\Categories
- * @covers \IWorksIE\DatabaseCleaner\Support\Installer
+ * @covers \Cokama\DatabaseCleaner\Support\Categories
+ * @covers \Cokama\DatabaseCleaner\Support\Installer
  */
 final class MultisiteGuardTest extends WP_UnitTestCase {
 
@@ -54,22 +54,22 @@ final class MultisiteGuardTest extends WP_UnitTestCase {
 		}
 		Installer::activate( true );
 		$blog_id = self::factory()->blog->create();
-		update_option( 'iwiedc_settings', array( 'keep_revisions' => 4 ) );
+		update_option( 'cokama_dc_settings', array( 'keep_revisions' => 4 ) );
 		wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', Scheduler::WEEKLY );
 
 		switch_to_blog( $blog_id );
 		Installer::activate( false );
-		update_option( 'iwiedc_settings', array( 'keep_revisions' => 3 ) );
+		update_option( 'cokama_dc_settings', array( 'keep_revisions' => 3 ) );
 		wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', Scheduler::WEEKLY );
 		restore_current_blog();
 
 		Installer::uninstall();
 
-		$this->assertFalse( get_option( 'iwiedc_settings', false ) );
+		$this->assertFalse( get_option( 'cokama_dc_settings', false ) );
 		$this->assertFalse( wp_next_scheduled( Scheduler::WEEKLY ) );
 
 		switch_to_blog( $blog_id );
-		$this->assertFalse( get_option( 'iwiedc_settings', false ) );
+		$this->assertFalse( get_option( 'cokama_dc_settings', false ) );
 		$this->assertFalse( wp_next_scheduled( Scheduler::WEEKLY ) );
 		restore_current_blog();
 	}

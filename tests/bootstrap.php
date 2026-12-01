@@ -2,44 +2,44 @@
 /**
  * PHPUnit bootstrap.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-$iwiedc_root = dirname( __DIR__ );
+$cokama_dc_root = dirname( __DIR__ );
 
-require_once $iwiedc_root . '/vendor/autoload.php';
+require_once $cokama_dc_root . '/vendor/autoload.php';
 
-$iwiedc_prefixed = $iwiedc_root . '/vendor-prefixed/autoload.php';
-if ( is_readable( $iwiedc_prefixed ) ) {
-	require_once $iwiedc_prefixed;
+$cokama_dc_prefixed = $cokama_dc_root . '/vendor-prefixed/autoload.php';
+if ( is_readable( $cokama_dc_prefixed ) ) {
+	require_once $cokama_dc_prefixed;
 }
 
-$iwiedc_suite = getenv( 'IWIEDC_TESTSUITE' );
-if ( ! $iwiedc_suite ) {
-	$iwiedc_suite = 'unit';
+$cokama_dc_suite = getenv( 'COKAMA_DC_TESTSUITE' );
+if ( ! $cokama_dc_suite ) {
+	$cokama_dc_suite = 'unit';
 }
 
-if ( 'integration' === $iwiedc_suite ) {
-	$iwiedc_wp_tests = getenv( 'WP_TESTS_DIR' );
-	if ( ! $iwiedc_wp_tests ) {
-		$iwiedc_wp_tests = $iwiedc_root . '/tests/wordpress/wordpress-tests-lib';
+if ( 'integration' === $cokama_dc_suite ) {
+	$cokama_dc_wp_tests = getenv( 'WP_TESTS_DIR' );
+	if ( ! $cokama_dc_wp_tests ) {
+		$cokama_dc_wp_tests = $cokama_dc_root . '/tests/wordpress/wordpress-tests-lib';
 	}
-	if ( ! is_readable( $iwiedc_wp_tests . '/includes/functions.php' ) ) {
-		fwrite( STDERR, "WP test suite not found at {$iwiedc_wp_tests}. Run bin/install-wp-tests.sh first.\n" );
+	if ( ! is_readable( $cokama_dc_wp_tests . '/includes/functions.php' ) ) {
+		fwrite( STDERR, "WP test suite not found at {$cokama_dc_wp_tests}. Run bin/install-wp-tests.sh first.\n" );
 		exit( 1 );
 	}
-	require_once $iwiedc_wp_tests . '/includes/functions.php';
+	require_once $cokama_dc_wp_tests . '/includes/functions.php';
 
 	tests_add_filter(
 		'muplugins_loaded',
-		static function () use ( $iwiedc_root ) {
-			$plugin = $iwiedc_root . '/iworksie-database-cleaner.php';
+		static function () use ( $cokama_dc_root ) {
+			$plugin = $cokama_dc_root . '/cokama-database-cleaner.php';
 			if ( is_readable( $plugin ) ) {
 				require $plugin;
 				add_action(
 					'init',
 					static function () {
-						\IWorksIE\DatabaseCleaner\Plugin::instance()->boot();
+						\Cokama\DatabaseCleaner\Plugin::instance()->boot();
 					},
 					5
 				);
@@ -47,5 +47,5 @@ if ( 'integration' === $iwiedc_suite ) {
 		}
 	);
 
-	require_once $iwiedc_wp_tests . '/includes/bootstrap.php';
+	require_once $cokama_dc_wp_tests . '/includes/bootstrap.php';
 }

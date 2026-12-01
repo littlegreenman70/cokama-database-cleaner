@@ -2,10 +2,10 @@
 /**
  * Scan, preview and delete helpers for each clean category.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Support;
+namespace Cokama\DatabaseCleaner\Support;
 
 /**
  * Prefix-aware SQL builders for deletable clutter and report-only views.
@@ -188,28 +188,28 @@ final class Categories {
 	public static function label( $id ) {
 		$days   = self::trash_days();
 		$labels = array(
-			self::EXPIRED_TRANSIENTS      => __( 'Expired transients', 'iworksie-database-cleaner' ),
-			self::EXPIRED_SITE_TRANSIENTS => __( 'Expired site transients (network)', 'iworksie-database-cleaner' ),
-			self::ORPHANED_POSTMETA       => __( 'Orphaned post meta (post gone)', 'iworksie-database-cleaner' ),
-			self::ORPHANED_COMMENTMETA    => __( 'Orphaned comment meta', 'iworksie-database-cleaner' ),
-			self::ORPHANED_TERM_REL       => __( 'Orphaned term relationships', 'iworksie-database-cleaner' ),
-			self::ORPHANED_USERMETA       => __( 'Orphaned user meta (user gone)', 'iworksie-database-cleaner' ),
-			self::OLD_REVISIONS           => __( 'Old post revisions (keep the last N per post)', 'iworksie-database-cleaner' ),
-			self::OLD_AUTODRAFTS          => __( 'Auto-drafts older than 7 days', 'iworksie-database-cleaner' ),
+			self::EXPIRED_TRANSIENTS      => __( 'Expired transients', 'cokama-database-cleaner' ),
+			self::EXPIRED_SITE_TRANSIENTS => __( 'Expired site transients (network)', 'cokama-database-cleaner' ),
+			self::ORPHANED_POSTMETA       => __( 'Orphaned post meta (post gone)', 'cokama-database-cleaner' ),
+			self::ORPHANED_COMMENTMETA    => __( 'Orphaned comment meta', 'cokama-database-cleaner' ),
+			self::ORPHANED_TERM_REL       => __( 'Orphaned term relationships', 'cokama-database-cleaner' ),
+			self::ORPHANED_USERMETA       => __( 'Orphaned user meta (user gone)', 'cokama-database-cleaner' ),
+			self::OLD_REVISIONS           => __( 'Old post revisions (keep the last N per post)', 'cokama-database-cleaner' ),
+			self::OLD_AUTODRAFTS          => __( 'Auto-drafts older than 7 days', 'cokama-database-cleaner' ),
 			self::OLD_TRASH_POSTS         => sprintf(
 				/* translators: %d: number of days */
-				__( 'Trashed posts older than %d days', 'iworksie-database-cleaner' ),
+				__( 'Trashed posts older than %d days', 'cokama-database-cleaner' ),
 				$days
 			),
-			self::SPAM_COMMENTS           => __( 'Spam comments older than 15 days', 'iworksie-database-cleaner' ),
+			self::SPAM_COMMENTS           => __( 'Spam comments older than 15 days', 'cokama-database-cleaner' ),
 			self::OLD_TRASH_COMMENTS      => sprintf(
 				/* translators: %d: number of days */
-				__( 'Trashed comments older than %d days', 'iworksie-database-cleaner' ),
+				__( 'Trashed comments older than %d days', 'cokama-database-cleaner' ),
 				$days
 			),
-			self::EXPIRED_OEMBED          => __( 'Expired oEmbed cache', 'iworksie-database-cleaner' ),
-			self::AUTOLOAD_REPORT         => __( 'Largest autoloaded options (report only)', 'iworksie-database-cleaner' ),
-			self::OVERHEAD_REPORT         => __( 'Tables with overhead (report only)', 'iworksie-database-cleaner' ),
+			self::EXPIRED_OEMBED          => __( 'Expired oEmbed cache', 'cokama-database-cleaner' ),
+			self::AUTOLOAD_REPORT         => __( 'Largest autoloaded options (report only)', 'cokama-database-cleaner' ),
+			self::OVERHEAD_REPORT         => __( 'Tables with overhead (report only)', 'cokama-database-cleaner' ),
 		);
 		return isset( $labels[ $id ] ) ? $labels[ $id ] : $id;
 	}
@@ -222,20 +222,20 @@ final class Categories {
 	 */
 	public static function help( $id ) {
 		$help = array(
-			self::EXPIRED_TRANSIENTS      => __( 'Timeout rows whose timestamp is in the past, plus their matching value rows. Direct deletes so this still finishes when an object cache is in use. Orphaned timeout rows (value already gone) are included.', 'iworksie-database-cleaner' ),
-			self::EXPIRED_SITE_TRANSIENTS => __( 'Network site transients in sitemeta. Shown only to network admins on the main site.', 'iworksie-database-cleaner' ),
-			self::ORPHANED_POSTMETA       => __( 'Post meta whose post_id is not a row in posts. Meta on drafts and private posts is left alone.', 'iworksie-database-cleaner' ),
-			self::ORPHANED_COMMENTMETA    => __( 'Comment meta whose comment_id is not a row in comments.', 'iworksie-database-cleaner' ),
-			self::ORPHANED_TERM_REL       => __( 'Term relationships whose taxonomy is registered and attached only to post types (plus link_category for links), and whose object no longer exists. Taxonomies that are not registered right now, including those attached to users, are left alone.', 'iworksie-database-cleaner' ),
-			self::ORPHANED_USERMETA       => __( 'User meta whose user_id is not a row in users. On multisite this is network-level and only the network admin on the main site can run it.', 'iworksie-database-cleaner' ),
-			self::OLD_REVISIONS           => __( 'Revisions beyond the last N per post (N is the Keep revisions setting). The newest N are kept.', 'iworksie-database-cleaner' ),
-			self::OLD_AUTODRAFTS          => __( 'Auto-draft posts whose local post_date is older than 7 days. Newer auto-drafts are left alone.', 'iworksie-database-cleaner' ),
-			self::OLD_TRASH_POSTS         => __( 'Trashed posts whose trash date (_wp_trash_meta_time) is older than the trash window. Deleting a trashed post also removes its comments, meta, revisions and attachment files.', 'iworksie-database-cleaner' ),
-			self::SPAM_COMMENTS           => __( 'Comments marked spam whose GMT date is older than 15 days (Akismet\'s window). Newer spam is left alone.', 'iworksie-database-cleaner' ),
-			self::OLD_TRASH_COMMENTS      => __( 'Trashed comments whose GMT date is older than the trash window.', 'iworksie-database-cleaner' ),
-			self::EXPIRED_OEMBED          => __( 'oEmbed timeout rows older than one day, plus the matching _oembed_* cache row.', 'iworksie-database-cleaner' ),
-			self::AUTOLOAD_REPORT         => __( 'Largest autoloaded options. Report only; nothing is deleted.', 'iworksie-database-cleaner' ),
-			self::OVERHEAD_REPORT         => __( 'Table Data_free of 1 MB or more. On InnoDB this free space is often a shared tablespace, not reclaimable per table. Report only.', 'iworksie-database-cleaner' ),
+			self::EXPIRED_TRANSIENTS      => __( 'Timeout rows whose timestamp is in the past, plus their matching value rows. Direct deletes so this still finishes when an object cache is in use. Orphaned timeout rows (value already gone) are included.', 'cokama-database-cleaner' ),
+			self::EXPIRED_SITE_TRANSIENTS => __( 'Network site transients in sitemeta. Shown only to network admins on the main site.', 'cokama-database-cleaner' ),
+			self::ORPHANED_POSTMETA       => __( 'Post meta whose post_id is not a row in posts. Meta on drafts and private posts is left alone.', 'cokama-database-cleaner' ),
+			self::ORPHANED_COMMENTMETA    => __( 'Comment meta whose comment_id is not a row in comments.', 'cokama-database-cleaner' ),
+			self::ORPHANED_TERM_REL       => __( 'Term relationships whose taxonomy is registered and attached only to post types (plus link_category for links), and whose object no longer exists. Taxonomies that are not registered right now, including those attached to users, are left alone.', 'cokama-database-cleaner' ),
+			self::ORPHANED_USERMETA       => __( 'User meta whose user_id is not a row in users. On multisite this is network-level and only the network admin on the main site can run it.', 'cokama-database-cleaner' ),
+			self::OLD_REVISIONS           => __( 'Revisions beyond the last N per post (N is the Keep revisions setting). The newest N are kept.', 'cokama-database-cleaner' ),
+			self::OLD_AUTODRAFTS          => __( 'Auto-draft posts whose local post_date is older than 7 days. Newer auto-drafts are left alone.', 'cokama-database-cleaner' ),
+			self::OLD_TRASH_POSTS         => __( 'Trashed posts whose trash date (_wp_trash_meta_time) is older than the trash window. Deleting a trashed post also removes its comments, meta, revisions and attachment files.', 'cokama-database-cleaner' ),
+			self::SPAM_COMMENTS           => __( 'Comments marked spam whose GMT date is older than 15 days (Akismet\'s window). Newer spam is left alone.', 'cokama-database-cleaner' ),
+			self::OLD_TRASH_COMMENTS      => __( 'Trashed comments whose GMT date is older than the trash window.', 'cokama-database-cleaner' ),
+			self::EXPIRED_OEMBED          => __( 'oEmbed timeout rows older than one day, plus the matching _oembed_* cache row.', 'cokama-database-cleaner' ),
+			self::AUTOLOAD_REPORT         => __( 'Largest autoloaded options. Report only; nothing is deleted.', 'cokama-database-cleaner' ),
+			self::OVERHEAD_REPORT         => __( 'Table Data_free of 1 MB or more. On InnoDB this free space is often a shared tablespace, not reclaimable per table. Report only.', 'cokama-database-cleaner' ),
 		);
 		return isset( $help[ $id ] ) ? $help[ $id ] : '';
 	}
@@ -432,7 +432,7 @@ final class Categories {
 		foreach ( $rows as $row ) {
 			$last_id   = isset( $row['id'] ) ? (int) $row['id'] : $last_id;
 			$last_ttid = isset( $row['term_taxonomy_id'] ) ? (int) $row['term_taxonomy_id'] : $last_ttid;
-			$forced    = apply_filters( 'iwiedc_row_deleted', null, $id, $row );
+			$forced    = apply_filters( 'cokama_dc_row_deleted', null, $id, $row );
 			if ( null !== $forced ) {
 				$ok = (bool) $forced;
 			} else {
@@ -463,7 +463,7 @@ final class Categories {
 		$done    = false;
 		if ( 0 === $removed ) {
 			$done    = true;
-			$warning = __( 'Stopped this category because a batch removed 0 rows. Remaining rows were left in place.', 'iworksie-database-cleaner' );
+			$warning = __( 'Stopped this category because a batch removed 0 rows. Remaining rows were left in place.', 'cokama-database-cleaner' );
 		} elseif ( count( $rows ) < $limit ) {
 			$done = true;
 		}
@@ -545,7 +545,7 @@ final class Categories {
 		$out   = array(
 			array(
 				'id'    => 'total',
-				'k'     => __( 'Total autoloaded options size (bytes)', 'iworksie-database-cleaner' ),
+				'k'     => __( 'Total autoloaded options size (bytes)', 'cokama-database-cleaner' ),
 				'bytes' => (int) $total,
 			),
 		);
@@ -899,7 +899,7 @@ final class Categories {
 	private static function compute_revision_ids( $keep ) {
 		global $wpdb;
 		if ( self::supports_window_functions() ) {
-			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM ( SELECT ID, ROW_NUMBER() OVER (PARTITION BY post_parent ORDER BY post_date DESC, ID DESC) AS iwiedc_rn FROM {$wpdb->posts} WHERE post_type = %s ) iwiedc_rev WHERE iwiedc_rn > %d ORDER BY ID ASC", 'revision', $keep ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM ( SELECT ID, ROW_NUMBER() OVER (PARTITION BY post_parent ORDER BY post_date DESC, ID DESC) AS cokama_dc_rn FROM {$wpdb->posts} WHERE post_type = %s ) cokama_dc_rev WHERE cokama_dc_rn > %d ORDER BY ID ASC", 'revision', $keep ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 			$ids = is_array( $ids ) ? array_map( 'intval', $ids ) : array();
 			return $ids;
 		}
@@ -929,7 +929,7 @@ final class Categories {
 	 */
 	private static function revision_cache_key( $keep ) {
 		$blog = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 1;
-		return 'iwiedc_rev_' . $blog . '_' . (int) $keep;
+		return 'cokama_dc_rev_' . $blog . '_' . (int) $keep;
 	}
 
 	/**

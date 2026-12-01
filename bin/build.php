@@ -5,7 +5,7 @@
  * Assumes a full `composer install` (with dev) has already produced vendor-prefixed/
  * via Strauss. This script refreshes Strauss, builds the pot, then copies a clean tree.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
 $root = dirname( __DIR__ );
@@ -26,7 +26,7 @@ if ( 0 !== $code ) {
 	exit( $code );
 }
 
-$pot_cmd = 'wp i18n make-pot . languages/iworksie-database-cleaner.pot --domain=iworksie-database-cleaner --include=iworksie-database-cleaner.php,uninstall.php,src,vendor-prefixed --exclude=vendor,build,tests,bin,.github,.wordpress-org 2>/dev/null';
+$pot_cmd = 'wp i18n make-pot . languages/cokama-database-cleaner.pot --domain=cokama-database-cleaner --include=cokama-database-cleaner.php,uninstall.php,src,vendor-prefixed --exclude=vendor,build,tests,bin,.github,.wordpress-org 2>/dev/null';
 passthru( $pot_cmd, $pot_code );
 if ( 0 !== $pot_code ) {
 	fwrite( STDERR, "Warning: wp i18n make-pot failed (code {$pot_code}); continuing build.\n" );
@@ -45,8 +45,8 @@ if ( is_readable( $ignore_file ) ) {
 	}
 }
 
-$build_dir = $root . '/build/iworksie-database-cleaner';
-$zip_path  = $root . '/build/iworksie-database-cleaner.zip';
+$build_dir = $root . '/build/cokama-database-cleaner';
+$zip_path  = $root . '/build/cokama-database-cleaner.zip';
 
 if ( is_dir( $root . '/build' ) ) {
 	passthru( 'rm -rf ' . escapeshellarg( $root . '/build' ) );
@@ -64,7 +64,7 @@ foreach ( $iterator as $item ) {
 	if ( 0 === strpos( $rel, 'build/' ) || 'build' === $rel ) {
 		continue;
 	}
-	if ( iwiedc_should_ignore( $rel, $distignore ) ) {
+	if ( cokama_dc_should_ignore( $rel, $distignore ) ) {
 		continue;
 	}
 	$dest = $build_dir . '/' . $rel;
@@ -96,7 +96,7 @@ foreach ( $zip_it as $file ) {
 		continue;
 	}
 	$path    = $file->getRealPath();
-	$rel_zip = 'iworksie-database-cleaner/' . substr( $path, strlen( $build_dir ) + 1 );
+	$rel_zip = 'cokama-database-cleaner/' . substr( $path, strlen( $build_dir ) + 1 );
 	$zip->addFile( $path, $rel_zip );
 }
 $zip->close();
@@ -111,7 +111,7 @@ echo "Zip {$zip_path}\n";
  * @param array<int,string> $patterns Patterns.
  * @return bool
  */
-function iwiedc_should_ignore( $rel, array $patterns ) {
+function cokama_dc_should_ignore( $rel, array $patterns ) {
 	$parts = explode( '/', str_replace( '\\', '/', $rel ) );
 	$top   = $parts[0];
 	foreach ( $patterns as $pattern ) {

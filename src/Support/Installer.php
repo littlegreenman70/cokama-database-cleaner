@@ -2,17 +2,17 @@
 /**
  * Activation and uninstall. Installing changes nothing in the database.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Support;
+namespace Cokama\DatabaseCleaner\Support;
 
 /**
  * Activation and uninstall helpers.
  */
 final class Installer {
 
-	const OPTION_VERSION = 'iwiedc_db_version';
+	const OPTION_VERSION = 'cokama_dc_db_version';
 	const VERSION        = '1.2.19';
 
 	/**
@@ -104,7 +104,7 @@ final class Installer {
 		wp_clear_scheduled_hook( Scheduler::WEEKLY );
 		wp_clear_scheduled_hook( Scheduler::BATCH );
 
-		$prefix = 'iwiedc_';
+		$prefix = 'cokama_dc_';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$options = $wpdb->get_col(
@@ -150,7 +150,7 @@ final class Installer {
 		if ( ! is_multisite() ) {
 			return;
 		}
-		$prefix = 'iwiedc_';
+		$prefix = 'cokama_dc_';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$site_options = $wpdb->get_col(
 			$wpdb->prepare(

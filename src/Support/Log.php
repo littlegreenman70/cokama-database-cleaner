@@ -2,17 +2,17 @@
 /**
  * Last 20 clean runs.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Support;
+namespace Cokama\DatabaseCleaner\Support;
 
 /**
  * Run log option.
  */
 final class Log {
 
-	const OPTION = 'iwiedc_log';
+	const OPTION = 'cokama_dc_log';
 	const MAX    = 20;
 
 	/**

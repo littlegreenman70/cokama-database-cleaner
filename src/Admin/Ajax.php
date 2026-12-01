@@ -2,14 +2,14 @@
 /**
  * Preview, count and clean AJAX handlers.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Admin;
+namespace Cokama\DatabaseCleaner\Admin;
 
-use IWorksIE\DatabaseCleaner\Support\Categories;
-use IWorksIE\DatabaseCleaner\Support\Job;
-use IWorksIE\DatabaseCleaner\Vendor\IWorksIE\Core\Core;
+use Cokama\DatabaseCleaner\Support\Categories;
+use Cokama\DatabaseCleaner\Support\Job;
+use Cokama\DatabaseCleaner\Vendor\Cokama\Core\Core;
 
 /**
  * AJAX handlers for the scan screen.
@@ -38,12 +38,12 @@ final class Ajax {
 	 * @return void
 	 */
 	public function hooks() {
-		add_action( 'wp_ajax_iwiedc_count', array( $this, 'count' ) );
-		add_action( 'wp_ajax_iwiedc_preview', array( $this, 'preview' ) );
-		add_action( 'wp_ajax_iwiedc_clean_start', array( $this, 'clean_start' ) );
-		add_action( 'wp_ajax_iwiedc_clean_tick', array( $this, 'clean_tick' ) );
-		add_action( 'wp_ajax_iwiedc_clean_pause', array( $this, 'clean_pause' ) );
-		add_action( 'wp_ajax_iwiedc_clean_resume', array( $this, 'clean_resume' ) );
+		add_action( 'wp_ajax_cokama_dc_count', array( $this, 'count' ) );
+		add_action( 'wp_ajax_cokama_dc_preview', array( $this, 'preview' ) );
+		add_action( 'wp_ajax_cokama_dc_clean_start', array( $this, 'clean_start' ) );
+		add_action( 'wp_ajax_cokama_dc_clean_tick', array( $this, 'clean_tick' ) );
+		add_action( 'wp_ajax_cokama_dc_clean_pause', array( $this, 'clean_pause' ) );
+		add_action( 'wp_ajax_cokama_dc_clean_resume', array( $this, 'clean_resume' ) );
 	}
 
 	/**
@@ -52,10 +52,10 @@ final class Ajax {
 	 * @return void
 	 */
 	private function guard() {
-		check_ajax_referer( 'iwiedc_job', 'nonce' );
+		check_ajax_referer( 'cokama_dc_job', 'nonce' );
 		$cap = (string) $this->core->config( 'capability' );
 		if ( ! current_user_can( $cap ? $cap : 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You cannot run this tool.', 'iworksie-database-cleaner' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You cannot run this tool.', 'cokama-database-cleaner' ) ), 403 );
 		}
 	}
 
@@ -68,13 +68,13 @@ final class Ajax {
 		$this->guard();
 		$id = isset( $_POST['category'] ) ? sanitize_key( wp_unslash( (string) $_POST['category'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( ! Categories::user_can_run( $id ) ) {
-			wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'iworksie-database-cleaner' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'cokama-database-cleaner' ) ), 403 );
 		}
 		global $wpdb;
 		$count = Categories::count( $id );
 		$error = isset( $wpdb->last_error ) ? (string) $wpdb->last_error : '';
 		if ( '' !== $error ) {
-			wp_send_json_error( array( 'message' => __( 'The count query failed. Check wp-content/debug.log.', 'iworksie-database-cleaner' ) ) );
+			wp_send_json_error( array( 'message' => __( 'The count query failed. Check wp-content/debug.log.', 'cokama-database-cleaner' ) ) );
 		}
 		wp_send_json_success(
 			array(
@@ -93,7 +93,7 @@ final class Ajax {
 		$this->guard();
 		$id = isset( $_POST['category'] ) ? sanitize_key( wp_unslash( (string) $_POST['category'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( ! Categories::user_can_run( $id ) ) {
-			wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'iworksie-database-cleaner' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'cokama-database-cleaner' ) ), 403 );
 		}
 		self::mark_previewed( $id );
 		$rows = Categories::preview( $id, 50 );
@@ -115,7 +115,7 @@ final class Ajax {
 		$this->guard();
 		$backup = ! empty( $_POST['backup'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( ! $backup ) {
-			wp_send_json_error( array( 'message' => __( 'Tick “I have a recent backup of this site” first.', 'iworksie-database-cleaner' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Tick “I have a recent backup of this site” first.', 'cokama-database-cleaner' ) ) );
 		}
 		$cats       = isset( $_POST['categories'] ) ? (array) wp_unslash( $_POST['categories'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$raw_counts = isset( $_POST['counts'] ) ? (array) wp_unslash( $_POST['counts'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -127,16 +127,16 @@ final class Ajax {
 		foreach ( $cats as $id ) {
 			$key = sanitize_key( (string) $id );
 			if ( ! Categories::user_can_run( $key ) ) {
-				wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'iworksie-database-cleaner' ) ), 403 );
+				wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'cokama-database-cleaner' ) ), 403 );
 			}
 			if ( in_array( $key, Categories::deletable_ids(), true ) && ! self::was_previewed( $key ) ) {
-				wp_send_json_error( array( 'message' => __( 'Open Show me for each ticked category before cleaning.', 'iworksie-database-cleaner' ) ) );
+				wp_send_json_error( array( 'message' => __( 'Open Show me for each ticked category before cleaning.', 'cokama-database-cleaner' ) ) );
 			}
 			$clean[] = $key;
 		}
 		$job = Job::start( $clean, $confirmed, true );
 		if ( empty( $job['categories'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'Tick at least one category.', 'iworksie-database-cleaner' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Tick at least one category.', 'cokama-database-cleaner' ) ) );
 		}
 		wp_send_json_success( Job::tick() );
 	}
@@ -150,7 +150,7 @@ final class Ajax {
 		$this->guard();
 		$job = Job::tick();
 		if ( ! empty( $job['expired'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'This clean paused more than 24 hours ago. Scan again and start a new clean.', 'iworksie-database-cleaner' ) ) );
+			wp_send_json_error( array( 'message' => __( 'This clean paused more than 24 hours ago. Scan again and start a new clean.', 'cokama-database-cleaner' ) ) );
 		}
 		wp_send_json_success( $job );
 	}
@@ -175,7 +175,7 @@ final class Ajax {
 		$this->guard();
 		$job = Job::resume();
 		if ( ! empty( $job['expired'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'This clean paused more than 24 hours ago. Scan again and start a new clean.', 'iworksie-database-cleaner' ) ) );
+			wp_send_json_error( array( 'message' => __( 'This clean paused more than 24 hours ago. Scan again and start a new clean.', 'cokama-database-cleaner' ) ) );
 		}
 		wp_send_json_success( $job );
 	}
@@ -213,6 +213,6 @@ final class Ajax {
 	 * @return string
 	 */
 	private static function preview_key() {
-		return 'iwiedc_previewed_' . get_current_user_id();
+		return 'cokama_dc_previewed_' . get_current_user_id();
 	}
 }

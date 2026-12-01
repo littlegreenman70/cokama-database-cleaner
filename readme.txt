@@ -1,10 +1,10 @@
-=== iWorks.ie Database Cleaner ===
+=== Cokama Database Cleaner ===
 Contributors: littlegreenman
 Tags: database, cleanup, transients, revisions, orphaned
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.19
+Stable tag: 1.2.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Finds database clutter, shows a preview, and deletes only what you tick after yo
 
 Deletions are permanent. Take a full database backup through your host or a backup plugin first. The SQL download is an undo file for the rows this clean removes, not a full backup.
 
-iWorks.ie Database Cleaner finds expired transients, orphaned meta, old revisions, leftover auto-drafts, trash and spam. It never deletes anything until you preview it, tick the categories you want, confirm you have a backup, and press Clean.
+Cokama Database Cleaner finds expired transients, orphaned meta, old revisions, leftover auto-drafts, trash and spam. It never deletes anything until you preview it, tick the categories you want, confirm you have a backup, and press Clean.
 
 **Nothing locked, no Pro version.** The full cleaner is in this plugin.
 
@@ -31,13 +31,13 @@ Installing it changes nothing. No category is ticked. There is no OPTIMIZE TABLE
 
 It also reports autoloaded options size and tables with overhead, with no delete button on those.
 
-More free plugins and help from iWorks: https://iworks.ie/wp-tools/
+More free plugins and help from iWorks Ireland: https://iworks.ie/wp-tools/
 
 == Installation ==
 
-1. Upload the `iworksie-database-cleaner` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
+1. Upload the `cokama-database-cleaner` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
 2. Activate the plugin.
-3. Open **iWorks Tools → Database Cleaner**, review the scan, then tick only what you want to remove.
+3. Open **Cokama Tools → Database Cleaner**, review the scan, then tick only what you want to remove.
 
 == Frequently Asked Questions ==
 
@@ -75,8 +75,11 @@ No. It only reads and, when you ask, writes your own WordPress database.
 
 == Changelog ==
 
+= 1.2.20 =
+* Renamed to Cokama Database Cleaner. Improved file path handling and output escaping.
+
 = 1.2.19 =
-* Version aligned with the rest of the iWorks.ie suite. No functional changes.
+* Version aligned with the rest of the Cokama suite. No functional changes.
 
 = 1.0.1 =
 * Stop the delete loop spinning when an object cache is in use, and count only rows that were actually removed.
@@ -91,8 +94,11 @@ No. It only reads and, when you ask, writes your own WordPress database.
 
 == Upgrade Notice ==
 
+= 1.2.20 =
+Renamed to Cokama Database Cleaner. Improved file path handling and output escaping.
+
 = 1.2.19 =
-Version aligned with the rest of the iWorks.ie suite. No functional changes.
+Version aligned with the rest of the Cokama suite. No functional changes.
 
 = 1.0.1 =
 Safer deletes on cached and multisite installs. Take a full database backup before you clean.

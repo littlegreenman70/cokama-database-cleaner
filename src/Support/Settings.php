@@ -2,17 +2,17 @@
 /**
  * Plugin settings. Safe defaults: schedule off, keep last 5 revisions.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Support;
+namespace Cokama\DatabaseCleaner\Support;
 
 /**
  * Settings option.
  */
 final class Settings {
 
-	const OPTION = 'iwiedc_settings';
+	const OPTION = 'cokama_dc_settings';
 
 	/**
 	 * Return default settings.

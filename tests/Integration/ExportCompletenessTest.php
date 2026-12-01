@@ -2,18 +2,18 @@
 /**
  * SQL undo file includes related rows and an END marker.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Tests\Integration;
+namespace Cokama\DatabaseCleaner\Tests\Integration;
 
-use IWorksIE\DatabaseCleaner\Support\Categories;
-use IWorksIE\DatabaseCleaner\Support\Installer;
-use IWorksIE\DatabaseCleaner\Support\SqlExport;
+use Cokama\DatabaseCleaner\Support\Categories;
+use Cokama\DatabaseCleaner\Support\Installer;
+use Cokama\DatabaseCleaner\Support\SqlExport;
 use WP_UnitTestCase;
 
 /**
- * @covers \IWorksIE\DatabaseCleaner\Support\SqlExport
+ * @covers \Cokama\DatabaseCleaner\Support\SqlExport
  */
 final class ExportCompletenessTest extends WP_UnitTestCase {
 
@@ -27,8 +27,8 @@ final class ExportCompletenessTest extends WP_UnitTestCase {
 		Installer::activate( false );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_timeout_iwiedc_exp', 'option_value' => '1', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_iwiedc_exp', 'option_value' => 'payload', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_timeout_cokama_dc_exp', 'option_value' => '1', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_cokama_dc_exp', 'option_value' => 'payload', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 		$post = self::factory()->post->create_and_get(
 			array(
@@ -50,8 +50,8 @@ final class ExportCompletenessTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '_transient_timeout_iwiedc_exp', $sql );
-		$this->assertStringContainsString( '_transient_iwiedc_exp', $sql );
+		$this->assertStringContainsString( '_transient_timeout_cokama_dc_exp', $sql );
+		$this->assertStringContainsString( '_transient_cokama_dc_exp', $sql );
 		$this->assertStringContainsString( 'payload', $sql );
 		$this->assertStringContainsString( 'draft_extra', $sql );
 		$this->assertStringContainsString( 'cmeta', $sql );

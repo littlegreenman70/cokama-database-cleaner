@@ -12,7 +12,7 @@ BUILD="$(cd "${2:?built plugin dir}" && pwd)"
 CORE="${3:-}"
 WPCLI_PHAR="${WPCLI_PHAR:-$(dirname "$0")/wp-cli.phar}"
 
-NAME="iwiedc-smoke-$$"
+NAME="cokama-dc-smoke-$$"
 NET="${NAME}-net"
 DB="${NAME}-db"
 WP="${NAME}-wp"
@@ -62,13 +62,13 @@ wp core install --url=http://localhost --title=Smoke --admin_user=smokeadmin --a
 WPV="$(wp core version)"
 echo "   WordPress $WPV, PHP $PHPV"
 
-docker cp "$BUILD" "$WP:/var/www/html/wp-content/plugins/iworksie-database-cleaner"
+docker cp "$BUILD" "$WP:/var/www/html/wp-content/plugins/cokama-database-cleaner"
 docker exec "$WP" chown -R www-data:www-data /var/www/html/wp-content/plugins
 
-if wp plugin activate iworksie-database-cleaner >/dev/null; then pass "activates"; else fail "activate"; fi
-if [ "$(wp plugin get iworksie-database-cleaner --field=version)" = "1.2.19" ]; then pass "version 1.2.19"; else fail "version"; fi
+if wp plugin activate cokama-database-cleaner >/dev/null; then pass "activates"; else fail "activate"; fi
+if [ "$(wp plugin get cokama-database-cleaner --field=version)" = "1.2.19" ]; then pass "version 1.2.19"; else fail "version"; fi
 
-if [ "$(wp option get iwiedc_db_version)" = "1.2.19" ]; then pass "writes version option only"; else fail "version option"; fi
+if [ "$(wp option get cokama_dc_db_version)" = "1.2.19" ]; then pass "writes version option only"; else fail "version option"; fi
 BEFORE="$(wp eval 'echo implode(",", array(home_url(), site_url()));')"
 AFTER="$(wp eval 'echo implode(",", array(home_url(), site_url()));')"
 if [ "$BEFORE" = "$AFTER" ]; then pass "home and site URL unchanged"; else fail "URLs changed"; fi
@@ -80,24 +80,24 @@ C=(curl -sS --resolve "localhost:80:$IP" -b "$WORK/jar" -c "$WORK/jar")
 docker exec "$WP" rm -f /var/www/html/.maintenance
 wp option delete auto_updater.lock >/dev/null 2>&1 || true
 
-code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' 'http://localhost/wp-admin/admin.php?page=iworksie-database-cleaner')"
-if [ "$code" = "200" ] && grep -q "Database Cleaner" "$WORK/page.html" && grep -q "More free plugins from iWorks" "$WORK/page.html"; then
+code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' 'http://localhost/wp-admin/admin.php?page=cokama-database-cleaner')"
+if [ "$code" = "200" ] && grep -q "Database Cleaner" "$WORK/page.html" && grep -q "More free Cokama plugins by iWorks Ireland" "$WORK/page.html"; then
 	pass "renders admin screen"
 else
 	fail "admin screen (HTTP $code)"
 fi
 
 docker exec "$WP" sh -c 'cat /tmp/wp-debug.log 2>/dev/null || true' > "$WORK/debug.log"
-if grep -E 'iworksie-database-cleaner|iwiedc' "$WORK/debug.log" > "$WORK/ours.log"; then
+if grep -E 'cokama-database-cleaner|cokama_dc' "$WORK/debug.log" > "$WORK/ours.log"; then
 	fail "PHP notices from this plugin:"
 	head -20 "$WORK/ours.log"
 else
 	pass "no PHP notices from this plugin"
 fi
 
-wp plugin deactivate iworksie-database-cleaner >/dev/null
-wp plugin uninstall iworksie-database-cleaner >/dev/null
-LEFT="$(wp option list --search='iwiedc*' --format=count)"
+wp plugin deactivate cokama-database-cleaner >/dev/null
+wp plugin uninstall cokama-database-cleaner >/dev/null
+LEFT="$(wp option list --search='cokama_dc*' --format=count)"
 if [ "$LEFT" = "0" ]; then pass "uninstall removes options"; else fail "uninstall leftover options=$LEFT"; fi
 
 echo "   Result: $FAILS failure(s)"

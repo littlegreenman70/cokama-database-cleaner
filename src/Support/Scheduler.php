@@ -2,18 +2,18 @@
 /**
  * Optional weekly clean. Off by default. Low-risk categories only.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Support;
+namespace Cokama\DatabaseCleaner\Support;
 
 /**
  * WP-Cron hooks for the weekly clean and its five-minute batches.
  */
 final class Scheduler {
 
-	const WEEKLY = 'iwiedc_weekly';
-	const BATCH  = 'iwiedc_cron_batch';
+	const WEEKLY = 'cokama_dc_weekly';
+	const BATCH  = 'cokama_dc_cron_batch';
 
 	/**
 	 * Register cron hooks.
@@ -34,10 +34,10 @@ final class Scheduler {
 	 * @return array<string,array<string,mixed>>
 	 */
 	public static function schedules( $schedules ) {
-		if ( ! isset( $schedules['iwiedc_five_minutes'] ) ) {
-			$schedules['iwiedc_five_minutes'] = array(
+		if ( ! isset( $schedules['cokama_dc_five_minutes'] ) ) {
+			$schedules['cokama_dc_five_minutes'] = array(
 				'interval' => 5 * MINUTE_IN_SECONDS, // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- batched deletes.
-				'display'  => __( 'Every five minutes (iWorks.ie Database Cleaner)', 'iworksie-database-cleaner' ),
+				'display'  => __( 'Every five minutes (Cokama Database Cleaner)', 'cokama-database-cleaner' ),
 			);
 		}
 		return $schedules;
@@ -79,7 +79,7 @@ final class Scheduler {
 				array(
 					'date'    => gmdate( 'c' ),
 					'skipped' => 'weekly_blocked_by_manual_job',
-					'why'     => __( 'Weekly clean skipped because a manual clean is still unfinished.', 'iworksie-database-cleaner' ),
+					'why'     => __( 'Weekly clean skipped because a manual clean is still unfinished.', 'cokama-database-cleaner' ),
 				)
 			);
 			return;
@@ -99,7 +99,7 @@ final class Scheduler {
 		}
 		Job::start( $allowed, $confirmed, false );
 		if ( ! wp_next_scheduled( self::BATCH ) ) {
-			wp_schedule_event( time() + 60, 'iwiedc_five_minutes', self::BATCH );
+			wp_schedule_event( time() + 60, 'cokama_dc_five_minutes', self::BATCH );
 		}
 	}
 
@@ -123,11 +123,11 @@ final class Scheduler {
 	public static function next_run_label() {
 		$ts = wp_next_scheduled( self::WEEKLY );
 		if ( ! $ts ) {
-			return __( 'Not scheduled.', 'iworksie-database-cleaner' );
+			return __( 'Not scheduled.', 'cokama-database-cleaner' );
 		}
 		return sprintf(
 			/* translators: %s: local datetime */
-			__( 'Next weekly clean: %s', 'iworksie-database-cleaner' ),
+			__( 'Next weekly clean: %s', 'cokama-database-cleaner' ),
 			wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $ts )
 		);
 	}

@@ -2,16 +2,16 @@
 /**
  * SQL export escaping.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Tests\Unit;
+namespace Cokama\DatabaseCleaner\Tests\Unit;
 
-use IWorksIE\DatabaseCleaner\Support\SqlExport;
+use Cokama\DatabaseCleaner\Support\SqlExport;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\DatabaseCleaner\Support\SqlExport
+ * @covers \Cokama\DatabaseCleaner\Support\SqlExport
  */
 final class SqlExportTest extends TestCase {
 

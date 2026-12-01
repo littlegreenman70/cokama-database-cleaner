@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="iWorks.ie Database Cleaner">
-	<description>WordPress Coding Standards for iworksie-database-cleaner.</description>
+<ruleset name="Cokama Database Cleaner">
+	<description>WordPress Coding Standards for cokama-database-cleaner.</description>
 
-	<file>iworksie-database-cleaner.php</file>
+	<file>cokama-database-cleaner.php</file>
 	<file>uninstall.php</file>
 	<file>src</file>
 
@@ -24,14 +24,22 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="IWorksIE"/>
-				<element value="iwiedc"/>
-				<element value="IWIEDC"/>
-				<element value="iworks_tools"/>
+				<element value="Cokama"/>
+				<element value="cokama_dc"/>
+				<element value="COKAMA_DC"/>
+				<element value="cokama_tools"/>
 			</property>
 		</properties>
 	</rule>
 
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="cokama-database-cleaner"/>
+			</property>
+		</properties>
+	</rule>
 	<rule ref="PHPCompatibilityWP"/>
 	<config name="testVersion" value="7.4-"/>
 	<config name="minimum_supported_wp_version" value="6.5"/>

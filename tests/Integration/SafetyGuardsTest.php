@@ -2,19 +2,19 @@
 /**
  * Near-miss rows must not be deleted.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Tests\Integration;
+namespace Cokama\DatabaseCleaner\Tests\Integration;
 
-use IWorksIE\DatabaseCleaner\Support\Categories;
-use IWorksIE\DatabaseCleaner\Support\Installer;
-use IWorksIE\DatabaseCleaner\Support\Job;
-use IWorksIE\DatabaseCleaner\Support\Settings;
+use Cokama\DatabaseCleaner\Support\Categories;
+use Cokama\DatabaseCleaner\Support\Installer;
+use Cokama\DatabaseCleaner\Support\Job;
+use Cokama\DatabaseCleaner\Support\Settings;
 use WP_UnitTestCase;
 
 /**
- * @covers \IWorksIE\DatabaseCleaner\Support\Categories
+ * @covers \Cokama\DatabaseCleaner\Support\Categories
  */
 final class SafetyGuardsTest extends WP_UnitTestCase {
 
@@ -63,8 +63,8 @@ final class SafetyGuardsTest extends WP_UnitTestCase {
 
 		wp_set_object_terms( $post->ID, 'hello', 'category' );
 
-		register_taxonomy( 'iwiedc_user_tax', 'user' );
-		$term = wp_insert_term( 'member', 'iwiedc_user_tax' );
+		register_taxonomy( 'cokama_dc_user_tax', 'user' );
+		$term = wp_insert_term( 'member', 'cokama_dc_user_tax' );
 		$this->assertIsArray( $term );
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 			$wpdb->term_relationships,

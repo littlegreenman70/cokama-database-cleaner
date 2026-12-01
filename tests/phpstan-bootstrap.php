@@ -2,31 +2,31 @@
 /**
  * PHPStan bootstrap stubs.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', '/tmp/wordpress/' );
 }
-if ( ! defined( 'IWIEDC_VERSION' ) ) {
-	define( 'IWIEDC_VERSION', '1.2.19' );
+if ( ! defined( 'COKAMA_DC_VERSION' ) ) {
+	define( 'COKAMA_DC_VERSION', '1.2.20' );
 }
-if ( ! defined( 'IWIEDC_FILE' ) ) {
-	define( 'IWIEDC_FILE', '/tmp/iworksie-database-cleaner/iworksie-database-cleaner.php' );
+if ( ! defined( 'COKAMA_DC_FILE' ) ) {
+	define( 'COKAMA_DC_FILE', '/tmp/cokama-database-cleaner/cokama-database-cleaner.php' );
 }
-if ( ! defined( 'IWIEDC_PATH' ) ) {
-	define( 'IWIEDC_PATH', '/tmp/iworksie-database-cleaner/' );
+if ( ! defined( 'COKAMA_DC_PATH' ) ) {
+	define( 'COKAMA_DC_PATH', '/tmp/cokama-database-cleaner/' );
 }
-if ( ! defined( 'IWIEDC_URL' ) ) {
-	define( 'IWIEDC_URL', 'https://example.com/wp-content/plugins/iworksie-database-cleaner/' );
+if ( ! defined( 'COKAMA_DC_URL' ) ) {
+	define( 'COKAMA_DC_URL', 'https://example.com/wp-content/plugins/cokama-database-cleaner/' );
 }
-if ( ! defined( 'IWIEDC_MIN_PHP' ) ) {
-	define( 'IWIEDC_MIN_PHP', '7.4' );
+if ( ! defined( 'COKAMA_DC_MIN_PHP' ) ) {
+	define( 'COKAMA_DC_MIN_PHP', '7.4' );
 }
-if ( ! defined( 'IWIEDC_MIN_WP' ) ) {
-	define( 'IWIEDC_MIN_WP', '6.5' );
+if ( ! defined( 'COKAMA_DC_MIN_WP' ) ) {
+	define( 'COKAMA_DC_MIN_WP', '6.5' );
 }
 
-if ( ! class_exists( '\IWorksIE\DatabaseCleaner\Vendor\IWorksIE\Core\Core' ) && is_readable( dirname( __DIR__ ) . '/vendor-prefixed/autoload.php' ) ) {
+if ( ! class_exists( '\Cokama\DatabaseCleaner\Vendor\Cokama\Core\Core' ) && is_readable( dirname( __DIR__ ) . '/vendor-prefixed/autoload.php' ) ) {
 	require_once dirname( __DIR__ ) . '/vendor-prefixed/autoload.php';
 }

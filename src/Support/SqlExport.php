@@ -2,10 +2,10 @@
 /**
  * Stream INSERT statements for rows this clean would remove, plus related rows.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Support;
+namespace Cokama\DatabaseCleaner\Support;
 
 /**
  * SQL undo-file download.
@@ -56,7 +56,7 @@ final class SqlExport {
 		}
 		nocache_headers();
 		header( 'Content-Type: application/sql; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="iworksie-database-cleaner-' . gmdate( 'Ymd-His' ) . '.sql"' );
+		header( 'Content-Disposition: attachment; filename="cokama-database-cleaner-' . gmdate( 'Ymd-His' ) . '.sql"' );
 		self::write( $categories );
 		exit;
 	}
@@ -80,7 +80,7 @@ final class SqlExport {
 	 * @return void
 	 */
 	public static function write( $categories ) {
-		echo "-- iWorks.ie Database Cleaner undo file\n";
+		echo "-- Cokama Database Cleaner undo file\n";
 		echo "-- This is an undo file for the rows this clean removes, not a full backup.\n";
 		echo "-- Take a full database backup through your host or a backup plugin first.\n";
 		echo "-- Attachment files on disk are not included.\n\n";

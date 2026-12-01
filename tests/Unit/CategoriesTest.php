@@ -2,16 +2,16 @@
 /**
  * Keep-N revision logic and category helpers.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Tests\Unit;
+namespace Cokama\DatabaseCleaner\Tests\Unit;
 
-use IWorksIE\DatabaseCleaner\Support\Categories;
+use Cokama\DatabaseCleaner\Support\Categories;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\DatabaseCleaner\Support\Categories
+ * @covers \Cokama\DatabaseCleaner\Support\Categories
  */
 final class CategoriesTest extends TestCase {
 

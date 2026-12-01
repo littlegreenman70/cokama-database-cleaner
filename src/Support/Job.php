@@ -2,17 +2,17 @@
 /**
  * Batched clean job stored in an option.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Support;
+namespace Cokama\DatabaseCleaner\Support;
 
 /**
  * Job option: start, tick, pause, resume, expire after 24 hours.
  */
 final class Job {
 
-	const OPTION = 'iwiedc_job';
+	const OPTION = 'cokama_dc_job';
 	const TTL    = 86400;
 
 	/**
@@ -263,7 +263,7 @@ final class Job {
 	private static function over_cap_notice( $id, $confirmed ) {
 		return sprintf(
 			/* translators: 1: category label, 2: confirmed row count */
-			__( 'Stopped “%1$s” because more rows appeared than the %2$d you confirmed. Scan again and confirm the new count before cleaning.', 'iworksie-database-cleaner' ),
+			__( 'Stopped “%1$s” because more rows appeared than the %2$d you confirmed. Scan again and confirm the new count before cleaning.', 'cokama-database-cleaner' ),
 			Categories::label( $id ),
 			(int) $confirmed
 		);

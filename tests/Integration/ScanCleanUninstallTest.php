@@ -2,19 +2,19 @@
 /**
  * Scan, preview, clean and uninstall.
  *
- * @package IWorksIE\DatabaseCleaner
+ * @package Cokama\DatabaseCleaner
  */
 
-namespace IWorksIE\DatabaseCleaner\Tests\Integration;
+namespace Cokama\DatabaseCleaner\Tests\Integration;
 
-use IWorksIE\DatabaseCleaner\Support\Categories;
-use IWorksIE\DatabaseCleaner\Support\Installer;
-use IWorksIE\DatabaseCleaner\Support\Job;
-use IWorksIE\DatabaseCleaner\Support\SqlExport;
+use Cokama\DatabaseCleaner\Support\Categories;
+use Cokama\DatabaseCleaner\Support\Installer;
+use Cokama\DatabaseCleaner\Support\Job;
+use Cokama\DatabaseCleaner\Support\SqlExport;
 use WP_UnitTestCase;
 
 /**
- * @covers \IWorksIE\DatabaseCleaner\Support\Categories
+ * @covers \Cokama\DatabaseCleaner\Support\Categories
  */
 final class ScanCleanUninstallTest extends WP_UnitTestCase {
 
@@ -32,9 +32,9 @@ final class ScanCleanUninstallTest extends WP_UnitTestCase {
 			grant_super_admin( $user );
 		}
 
-		set_transient( 'iwiedc_alive', 'yes', HOUR_IN_SECONDS );
-		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_timeout_iwiedc_dead', 'option_value' => '1', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_iwiedc_dead', 'option_value' => 'gone', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		set_transient( 'cokama_dc_alive', 'yes', HOUR_IN_SECONDS );
+		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_timeout_cokama_dc_dead', 'option_value' => '1', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->insert( $wpdb->options, array( 'option_name' => '_transient_cokama_dc_dead', 'option_value' => 'gone', 'autoload' => 'no' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 		$post = self::factory()->post->create_and_get( array( 'post_status' => 'publish' ) );
 		add_post_meta( $post->ID, 'keep_me', 'yes' );
@@ -115,7 +115,7 @@ final class ScanCleanUninstallTest extends WP_UnitTestCase {
 			}
 		}
 
-		$this->assertSame( 'yes', get_transient( 'iwiedc_alive' ) );
+		$this->assertSame( 'yes', get_transient( 'cokama_dc_alive' ) );
 		$this->assertSame( 'yes', get_post_meta( $post->ID, 'keep_me', true ) );
 		$this->assertSame( 'publish', get_post_status( $post->ID ) );
 		$left_revisions = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s AND post_parent = %d", 'revision', $post->ID ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -140,7 +140,7 @@ final class ScanCleanUninstallTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Installer::uninstall', $src );
 		$this->assertStringNotContainsString( 'DROP TABLE', $src );
 		$installer = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/Support/Installer.php' );
-		$this->assertStringContainsString( "'iwiedc_'", $installer );
+		$this->assertStringContainsString( "'cokama_dc_'", $installer );
 		$this->assertStringContainsString( "'number' => 0", $installer );
 	}
 }

@@ -1,17 +1,17 @@
 {
-	"name": "iworksie/database-cleaner",
+	"name": "cokama/database-cleaner",
 	"description": "Finds and removes WordPress database clutter after a preview and confirmation.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"authors": [
 		{
-			"name": "iWorks.ie",
+			"name": "iWorks Ireland",
 			"homepage": "https://iworks.ie"
 		}
 	],
 	"require": {
 		"php": ">=7.4",
-		"iworksie/tools-core": "^1.2 || @dev"
+		"cokama/tools-core": "^1.3 || @dev"
 	},
 	"require-dev": {
 		"brianhenryie/strauss": "^0.32",
@@ -27,34 +27,34 @@
 	"repositories": [
 		{
 			"type": "path",
-			"url": "../iworks-tools-core",
+			"url": "../cokama-tools-core",
 			"options": {
 				"symlink": true
 			}
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/littlegreenman70/iworks-tools-core"
+			"url": "https://github.com/littlegreenman70/cokama-tools-core"
 		}
 	],
 	"autoload": {
 		"psr-4": {
-			"IWorksIE\\DatabaseCleaner\\": "src/"
+			"Cokama\\DatabaseCleaner\\": "src/"
 		}
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"IWorksIE\\DatabaseCleaner\\Tests\\": "tests/"
+			"Cokama\\DatabaseCleaner\\Tests\\": "tests/"
 		}
 	},
 	"extra": {
 		"strauss": {
 			"target_directory": "vendor-prefixed",
-			"namespace_prefix": "IWorksIE\\DatabaseCleaner\\Vendor\\",
-			"classmap_prefix": "IWorksIE_DatabaseCleaner_",
-			"constant_prefix": "IWIEDC_",
+			"namespace_prefix": "Cokama\\DatabaseCleaner\\Vendor\\",
+			"classmap_prefix": "Cokama_DatabaseCleaner_",
+			"constant_prefix": "COKAMA_DC_",
 			"packages": [
-				"iworksie/tools-core"
+				"cokama/tools-core"
 			],
 			"delete_vendor_packages": false
 		}
@@ -72,8 +72,8 @@
 		],
 		"lint": "phpcs",
 		"analyse": "phpstan analyse --memory-limit=1G",
-		"test:unit": "IWIEDC_TESTSUITE=unit phpunit --testsuite unit",
-		"test:integration": "IWIEDC_TESTSUITE=integration phpunit --testsuite integration",
+		"test:unit": "COKAMA_DC_TESTSUITE=unit phpunit --testsuite unit",
+		"test:integration": "COKAMA_DC_TESTSUITE=integration phpunit --testsuite integration",
 		"test": [
 			"@test:unit",
 			"@test:integration"

@@ -2,6 +2,7 @@
 
 | Date (Europe/Dublin) | Decision | Reason |
 |----------------------|----------|--------|
+| 2026-12-01 | Rename to Cokama Database Cleaner 1.2.20 (`cokama-database-cleaner`). | wordpress.org pending review: iWorks.ie overlaps another publisher. |
 | 2026-11-29 | Prefix `iwiedc` / `IWIEDC`, namespace `IWorksIE\DatabaseCleaner` | Prompt 12. |
 | 2026-11-29 | No custom table in 1.0.0 | Scan and log fit in options; uninstall then has no table to drop. |
 | 2026-11-29 | No `OPTIMIZE TABLE` in 1.0.0 | It locks tables on shared hosting. Overhead is report-only. |

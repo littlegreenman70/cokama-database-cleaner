@@ -133,18 +133,46 @@ else
 	fail "install/activate"
 fi
 
+docker exec "$WP" bash -s <<'EOS'
+set -euo pipefail
+mkdir -p /var/www/content/themes /var/www/content/upgrade /var/www/plugins /var/www/uploads
+if [ ! -d /var/www/content/themes ] || [ -z "$(ls -A /var/www/content/themes 2>/dev/null | grep -v '^seed.bin$' || true)" ]; then
+	echo "   no themes in custom content dir"
+fi
+chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
+apache2ctl restart >/dev/null 2>&1 || apachectl restart >/dev/null 2>&1 || true
+EOS
+wp theme list --status=active --field=name >/dev/null || true
+ACTIVE_THEME="$(wp option get stylesheet)"
+if ! wp theme is-installed "$ACTIVE_THEME" >/dev/null 2>&1; then
+	FIRST_THEME="$(wp theme list --field=stylesheet --status=inactive | head -n 1 || true)"
+	if [ -n "$FIRST_THEME" ]; then
+		wp theme activate "$FIRST_THEME" >/dev/null 2>&1 || true
+	fi
+fi
+
 IP="$(docker inspect -f "{{(index .NetworkSettings.Networks \"$NET\").IPAddress}}" "$WP")"
 C=(curl -sS --resolve "localhost:80:$IP" -b "$WORK/jar" -c "$WORK/jar")
-"${C[@]}" -o /dev/null http://localhost/wp-login.php
-"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
 docker exec "$WP" rm -f /var/www/html/.maintenance
 wp option delete auto_updater.lock >/dev/null 2>&1 || true
+for _ in $(seq 1 30); do
+	if [ "$("${C[@]}" -o /dev/null -w '%{http_code}' http://localhost/wp-login.php || true)" = "200" ]; then
+		break
+	fi
+	sleep 1
+done
+"${C[@]}" -o /dev/null http://localhost/wp-login.php
+"${C[@]}" -o "$WORK/login.html" -D "$WORK/login.hdr" -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+dash="$("${C[@]}" -o "$WORK/dash.html" -w '%{http_code}' -L http://localhost/wp-admin/)"
+if [ "$dash" = "200" ]; then pass "wp-admin dashboard HTTP 200"; else fail "wp-admin dashboard HTTP $dash"; echo "   jar:"; cat "$WORK/jar" || true; fi
 
-code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' 'http://localhost/wp-admin/admin.php?page=cokama-database-cleaner')"
+code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' -L 'http://localhost/wp-admin/admin.php?page=cokama-database-cleaner')"
 if [ "$code" = "200" ] && grep -q "Database Cleaner" "$WORK/page.html"; then
 	pass "renders database cleaner screen"
 else
 	fail "admin screen (HTTP $code)"
+	echo "   page head: $(head -c 500 "$WORK/page.html" | tr '\n' ' ')"
+	echo "   active plugins: $(wp plugin list --status=active --field=name | tr '\n' ' ')"
 fi
 
 NONCE="$(python3 - "$WORK/page.html" <<'PY'

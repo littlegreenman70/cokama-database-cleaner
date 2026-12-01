@@ -31,7 +31,7 @@ Installing it changes nothing. No category is ticked. There is no OPTIMIZE TABLE
 
 It also reports autoloaded options size and tables with overhead, with no delete button on those.
 
-More free plugins and help from iWorks Ireland: https://iworks.ie/wp-tools/
+More free plugins and help from iWorks Ireland: https://cokama.com/tools/
 
 == Installation ==
 
@@ -77,6 +77,7 @@ No. It only reads and, when you ask, writes your own WordPress database.
 
 = 1.2.20 =
 * Renamed to Cokama Database Cleaner. Improved file path handling and output escaping.
+* Plugin links now point to cokama.com.
 
 = 1.2.19 =
 * Version aligned with the rest of the Cokama suite. No functional changes.
@@ -95,7 +96,7 @@ No. It only reads and, when you ask, writes your own WordPress database.
 == Upgrade Notice ==
 
 = 1.2.20 =
-Renamed to Cokama Database Cleaner. Improved file path handling and output escaping.
+Renamed to Cokama Database Cleaner. Improved file path handling and output escaping. Plugin links now point to cokama.com.
 
 = 1.2.19 =
 Version aligned with the rest of the Cokama suite. No functional changes.

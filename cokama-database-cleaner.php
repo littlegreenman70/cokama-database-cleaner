@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       Cokama Database Cleaner
- * Plugin URI:        https://iworks.ie/wp-tools/database-cleaner/
+ * Plugin URI:        https://cokama.com/tools/database-cleaner/
  * Description:       Finds database clutter, shows a preview, and deletes only what you tick after you confirm a backup.
  * Version:           1.2.20
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks Ireland
- * Author URI:        https://iworks.ie/
+ * Author URI:        https://cokama.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       cokama-database-cleaner
@@ -68,7 +68,7 @@ if ( isset( $wp_version ) && version_compare( $wp_version, COKAMA_DC_MIN_WP, '<'
 $cokama_dc_prefixed = COKAMA_DC_PATH . 'vendor-prefixed/autoload.php';
 if ( ! is_readable( $cokama_dc_prefixed ) ) {
 	cokama_dc_requirements_notice(
-		__( 'Cokama Database Cleaner is missing its vendor-prefixed library. Run composer install, or install the release zip from iworks.ie.', 'cokama-database-cleaner' )
+		__( 'Cokama Database Cleaner is missing its vendor-prefixed library. Run composer install, or install the release zip from cokama.com.', 'cokama-database-cleaner' )
 	);
 	return;
 }

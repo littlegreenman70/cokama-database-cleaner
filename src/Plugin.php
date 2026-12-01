@@ -80,7 +80,7 @@ final class Plugin {
 				'description'   => __( 'Finds database clutter, shows a preview, and deletes only what you tick after you confirm a backup.', 'cokama-database-cleaner' ),
 				'icon'          => 'dashicons-database',
 				'tagline'       => __( 'Nothing is deleted until you preview it and confirm you have a backup.', 'cokama-database-cleaner' ),
-				'site_page_url' => 'https://iworks.ie/wp-tools/database-cleaner/',
+				'site_page_url' => 'https://cokama.com/tools/database-cleaner/',
 				'service_line'  => __( 'Want your database kept lean without the risk? iWorks Ireland can look after it on a yearly plan →', 'cokama-database-cleaner' ),
 			)
 		);

@@ -1,4 +1,4 @@
-# iWorks.ie Database Cleaner
+# Cokama Database Cleaner
 
 Finds and removes WordPress database clutter. Nothing is deleted without a preview and an explicit confirmation.
 

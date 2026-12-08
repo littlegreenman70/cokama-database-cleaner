@@ -13,7 +13,7 @@ namespace Cokama\DatabaseCleaner\Support;
 final class Installer {
 
 	const OPTION_VERSION = 'cokama_dc_db_version';
-	const VERSION        = '1.2.20';
+	const VERSION        = '1.2.21';
 
 	/**
 	 * Run install for one site, or every site on a network activate.

@@ -226,7 +226,7 @@ final class Screens {
 			array(
 				'keep_revisions'      => $keep,
 				'schedule'            => ! empty( $_POST['schedule'] ),
-				'schedule_categories' => isset( $_POST['schedule_categories'] ) ? (array) wp_unslash( $_POST['schedule_categories'] ) : array(), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in Settings::sanitize.
+				'schedule_categories' => isset( $_POST['schedule_categories'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['schedule_categories'] ) ) : array(), // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- sanitized in Settings::sanitize.
 			)
 		);
 		wp_safe_redirect( admin_url( 'admin.php?page=cokama-database-cleaner&tab=settings' ) );
@@ -243,7 +243,7 @@ final class Screens {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'cokama-database-cleaner' ) );
 		}
 		check_admin_referer( 'cokama_dc_export_sql' );
-		$cats  = isset( $_POST['categories'] ) ? (array) wp_unslash( $_POST['categories'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$cats  = isset( $_POST['categories'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['categories'] ) ) : array();
 		$clean = array();
 		foreach ( $cats as $id ) {
 			$key = sanitize_key( (string) $id );

@@ -748,12 +748,20 @@ final class Categories {
 	 */
 	private static function count_orphaned_term_rels() {
 		global $wpdb;
-		$built = self::term_rel_sql();
-		if ( null === $built ) {
+		$names = self::post_attached_taxonomy_names();
+		if ( ! $names ) {
 			return 0;
 		}
-		$sql = 'SELECT COUNT(*) ' . $built['from_where'];
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $built['args'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names and IN placeholders built from registered taxonomies.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- orphan count for cleaner categories.
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM %i tr INNER JOIN %i tt ON tt.term_taxonomy_id = tr.term_taxonomy_id LEFT JOIN %i p ON p.ID = tr.object_id LEFT JOIN %i l ON l.link_id = tr.object_id WHERE tt.taxonomy IN (' . implode( ',', array_fill( 0, count( $names ), '%s' ) ) . ') AND ( ( tt.taxonomy = \'link_category\' AND l.link_id IS NULL ) OR ( tt.taxonomy <> \'link_category\' AND p.ID IS NULL ) )',
+				array_merge(
+					array( $wpdb->term_relationships, $wpdb->term_taxonomy, $wpdb->posts, $wpdb->links ),
+					$names
+				)
+			)
+		);
 	}
 
 	/**
@@ -767,15 +775,24 @@ final class Categories {
 	 */
 	private static function orphaned_term_rel_rows( $after, $after_ttid, $limit, $offset ) {
 		global $wpdb;
-		$built = self::term_rel_sql();
-		if ( null === $built ) {
+		$names = self::post_attached_taxonomy_names();
+		if ( ! $names ) {
 			return array();
 		}
-		$sql  = 'SELECT tr.object_id AS id, tr.term_taxonomy_id, tr.term_order, tt.taxonomy ' . $built['from_where'];
-		$sql .= ' AND ( tr.object_id > %d OR ( tr.object_id = %d AND tr.term_taxonomy_id > %d ) )';
-		$sql .= ' ORDER BY tr.object_id ASC, tr.term_taxonomy_id ASC LIMIT %d OFFSET %d';
-		$args = array_merge( $built['args'], array( $after, $after, $after_ttid, $limit, $offset ) );
-		return self::as_rows( $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names and IN placeholders built from registered taxonomies.
+		$args = array_merge(
+			array( $wpdb->term_relationships, $wpdb->term_taxonomy, $wpdb->posts, $wpdb->links ),
+			$names,
+			array( $after, $after, $after_ttid, $limit, $offset )
+		);
+		return self::as_rows(
+			$wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- orphan rows for cleaner categories.
+				$wpdb->prepare(
+					'SELECT tr.object_id AS id, tr.term_taxonomy_id, tr.term_order, tt.taxonomy FROM %i tr INNER JOIN %i tt ON tt.term_taxonomy_id = tr.term_taxonomy_id LEFT JOIN %i p ON p.ID = tr.object_id LEFT JOIN %i l ON l.link_id = tr.object_id WHERE tt.taxonomy IN (' . implode( ',', array_fill( 0, count( $names ), '%s' ) ) . ') AND ( ( tt.taxonomy = \'link_category\' AND l.link_id IS NULL ) OR ( tt.taxonomy <> \'link_category\' AND p.ID IS NULL ) ) AND ( tr.object_id > %d OR ( tr.object_id = %d AND tr.term_taxonomy_id > %d ) ) ORDER BY tr.object_id ASC, tr.term_taxonomy_id ASC LIMIT %d OFFSET %d',
+					$args
+				),
+				ARRAY_A
+			)
+		);
 	}
 
 	/**
@@ -784,15 +801,13 @@ final class Categories {
 	 * @return array{from_where:string,args:array<int,string>}|null
 	 */
 	private static function term_rel_sql() {
-		global $wpdb;
+		// Kept for callers that only need to know whether any post-attached taxonomies exist.
 		$names = self::post_attached_taxonomy_names();
 		if ( ! $names ) {
 			return null;
 		}
-		$placeholders = implode( ',', array_fill( 0, count( $names ), '%s' ) );
-		$from_where   = "FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id LEFT JOIN {$wpdb->posts} p ON p.ID = tr.object_id LEFT JOIN {$wpdb->links} l ON l.link_id = tr.object_id WHERE tt.taxonomy IN ({$placeholders}) AND ( ( tt.taxonomy = 'link_category' AND l.link_id IS NULL ) OR ( tt.taxonomy <> 'link_category' AND p.ID IS NULL ) )";
 		return array(
-			'from_where' => $from_where,
+			'from_where' => '',
 			'args'       => $names,
 		);
 	}
@@ -973,9 +988,15 @@ final class Categories {
 		if ( ! $ids ) {
 			return array();
 		}
-		$ids  = array_map( 'intval', $ids );
-		$in   = implode( ',', $ids );
-		$rows = $wpdb->get_results( "SELECT r.ID AS id, r.post_parent, p.post_title FROM {$wpdb->posts} r LEFT JOIN {$wpdb->posts} p ON p.ID = r.post_parent WHERE r.ID IN ({$in})", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- IDs are integers.
+		$ids = array_map( 'intval', $ids );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- IDs are integers from the cleaner.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT r.ID AS id, r.post_parent, p.post_title FROM %i r LEFT JOIN %i p ON p.ID = r.post_parent WHERE r.ID IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')',
+				array_merge( array( $wpdb->posts, $wpdb->posts ), $ids )
+			),
+			ARRAY_A
+		);
 		return is_array( $rows ) ? $rows : array();
 	}
 }

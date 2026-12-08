@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', '/tmp/wordpress/' );
 }
 if ( ! defined( 'COKAMA_DC_VERSION' ) ) {
-	define( 'COKAMA_DC_VERSION', '1.2.20' );
+	define( 'COKAMA_DC_VERSION', '1.2.21' );
 }
 if ( ! defined( 'COKAMA_DC_FILE' ) ) {
 	define( 'COKAMA_DC_FILE', '/tmp/cokama-database-cleaner/cokama-database-cleaner.php' );

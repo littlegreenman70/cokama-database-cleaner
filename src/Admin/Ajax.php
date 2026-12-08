@@ -65,8 +65,9 @@ final class Ajax {
 	 * @return void
 	 */
 	public function count() {
+		check_ajax_referer( 'cokama_dc_job', 'nonce' );
 		$this->guard();
-		$id = isset( $_POST['category'] ) ? sanitize_key( wp_unslash( (string) $_POST['category'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$id = isset( $_POST['category'] ) ? sanitize_key( wp_unslash( (string) $_POST['category'] ) ) : '';
 		if ( ! Categories::user_can_run( $id ) ) {
 			wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'cokama-database-cleaner' ) ), 403 );
 		}
@@ -90,8 +91,9 @@ final class Ajax {
 	 * @return void
 	 */
 	public function preview() {
+		check_ajax_referer( 'cokama_dc_job', 'nonce' );
 		$this->guard();
-		$id = isset( $_POST['category'] ) ? sanitize_key( wp_unslash( (string) $_POST['category'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$id = isset( $_POST['category'] ) ? sanitize_key( wp_unslash( (string) $_POST['category'] ) ) : '';
 		if ( ! Categories::user_can_run( $id ) ) {
 			wp_send_json_error( array( 'message' => __( 'That category is network-level. A network administrator can run it on the main site.', 'cokama-database-cleaner' ) ), 403 );
 		}
@@ -112,13 +114,14 @@ final class Ajax {
 	 * @return void
 	 */
 	public function clean_start() {
+		check_ajax_referer( 'cokama_dc_job', 'nonce' );
 		$this->guard();
-		$backup = ! empty( $_POST['backup'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$backup = ! empty( $_POST['backup'] );
 		if ( ! $backup ) {
 			wp_send_json_error( array( 'message' => __( 'Tick “I have a recent backup of this site” first.', 'cokama-database-cleaner' ) ) );
 		}
-		$cats       = isset( $_POST['categories'] ) ? (array) wp_unslash( $_POST['categories'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$raw_counts = isset( $_POST['counts'] ) ? (array) wp_unslash( $_POST['counts'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$cats       = isset( $_POST['categories'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['categories'] ) ) : array();
+		$raw_counts = isset( $_POST['counts'] ) ? map_deep( wp_unslash( $_POST['counts'] ), 'absint' ) : array();
 		$confirmed  = array();
 		foreach ( $raw_counts as $key => $value ) {
 			$confirmed[ sanitize_key( (string) $key ) ] = absint( $value );

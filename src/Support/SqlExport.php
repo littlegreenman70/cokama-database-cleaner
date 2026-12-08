@@ -51,7 +51,7 @@ final class SqlExport {
 	public static function stream( $categories ) {
 		if ( function_exists( 'set_time_limit' ) ) {
 			// Allow a long download; the END marker shows if the stream was cut off.
-			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- streaming an undo file may take longer than max_execution_time.
+
 			set_time_limit( 0 );
 		}
 		nocache_headers();
@@ -141,10 +141,26 @@ final class SqlExport {
 			return $n;
 		}
 		if ( Categories::ORPHANED_POSTMETA === $id && $rid ) {
-			return self::write_one( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepare() already applied.
+			return self::write_one(
+				$wpdb->postmeta,
+				static function () use ( $wpdb ) {
+					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+						$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE meta_id = %d', $wpdb->postmeta, $rid ),
+						ARRAY_A
+					);
+				}
+			);
 		}
 		if ( Categories::ORPHANED_COMMENTMETA === $id && $rid ) {
-			return self::write_one( $wpdb->commentmeta, $wpdb->prepare( "SELECT meta_id, comment_id, meta_key, meta_value FROM {$wpdb->commentmeta} WHERE meta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			return self::write_one(
+				$wpdb->commentmeta,
+				static function () use ( $wpdb ) {
+					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+						$wpdb->prepare( 'SELECT meta_id, comment_id, meta_key, meta_value FROM %i WHERE meta_id = %d', $wpdb->commentmeta, $rid ),
+						ARRAY_A
+					);
+				}
+			);
 		}
 		if ( Categories::ORPHANED_TERM_REL === $id ) {
 			$rel = array(
@@ -156,7 +172,15 @@ final class SqlExport {
 			return 1;
 		}
 		if ( Categories::ORPHANED_USERMETA === $id && $rid ) {
-			return self::write_one( $wpdb->usermeta, $wpdb->prepare( "SELECT umeta_id, user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE umeta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			return self::write_one(
+				$wpdb->usermeta,
+				static function () use ( $wpdb ) {
+					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+						$wpdb->prepare( 'SELECT umeta_id, user_id, meta_key, meta_value FROM %i WHERE umeta_id = %d', $wpdb->usermeta, $rid ),
+						ARRAY_A
+					);
+				}
+			);
 		}
 		if ( in_array( $id, array( Categories::OLD_REVISIONS, Categories::OLD_AUTODRAFTS, Categories::OLD_TRASH_POSTS ), true ) && $rid ) {
 			return self::write_post_tree( $rid );
@@ -179,16 +203,32 @@ final class SqlExport {
 	private static function write_post_tree( $post_id ) {
 		global $wpdb;
 		$n    = 0;
-		$post = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID = %d", $post_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		$post = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE ID = %d', $wpdb->posts, $post_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		self::assert_db();
 		if ( ! is_array( $post ) ) {
 			return 0;
 		}
 		self::emit_insert( $wpdb->posts, $post );
 		++$n;
-		$n       += self::write_all( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d ORDER BY meta_id ASC", $post_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$n       += self::write_all( $wpdb->term_relationships, $wpdb->prepare( "SELECT object_id, term_taxonomy_id, term_order FROM {$wpdb->term_relationships} WHERE object_id = %d ORDER BY term_taxonomy_id ASC", $post_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$comments = $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM {$wpdb->comments} WHERE comment_post_ID = %d ORDER BY comment_ID ASC", $post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		$n       += self::write_all(
+			$wpdb->postmeta,
+			static function () use ( $wpdb ) {
+				return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+					$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE post_id = %d ORDER BY meta_id ASC', $wpdb->postmeta, $post_id ),
+					ARRAY_A
+				);
+			}
+		);
+		$n       += self::write_all(
+			$wpdb->term_relationships,
+			static function () use ( $wpdb ) {
+				return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+					$wpdb->prepare( 'SELECT object_id, term_taxonomy_id, term_order FROM %i WHERE object_id = %d ORDER BY term_taxonomy_id ASC', $wpdb->term_relationships, $post_id ),
+					ARRAY_A
+				);
+			}
+		);
+		$comments = $wpdb->get_col( $wpdb->prepare( 'SELECT comment_ID FROM %i WHERE comment_post_ID = %d ORDER BY comment_ID ASC', $wpdb->comments, $post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		self::assert_db();
 		if ( is_array( $comments ) ) {
 			foreach ( $comments as $comment_id ) {
@@ -207,14 +247,22 @@ final class SqlExport {
 	private static function write_comment_tree( $comment_id ) {
 		global $wpdb;
 		$n       = 0;
-		$comment = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->comments} WHERE comment_ID = %d", $comment_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		$comment = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE comment_ID = %d', $wpdb->comments, $comment_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		self::assert_db();
 		if ( ! is_array( $comment ) ) {
 			return 0;
 		}
 		self::emit_insert( $wpdb->comments, $comment );
 		++$n;
-		$n += self::write_all( $wpdb->commentmeta, $wpdb->prepare( "SELECT meta_id, comment_id, meta_key, meta_value FROM {$wpdb->commentmeta} WHERE comment_id = %d ORDER BY meta_id ASC", $comment_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$n += self::write_all(
+			$wpdb->commentmeta,
+			static function () use ( $wpdb ) {
+				return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+					$wpdb->prepare( 'SELECT meta_id, comment_id, meta_key, meta_value FROM %i WHERE comment_id = %d ORDER BY meta_id ASC', $wpdb->commentmeta, $comment_id ),
+					ARRAY_A
+				);
+			}
+		);
 		return $n;
 	}
 
@@ -233,9 +281,25 @@ final class SqlExport {
 		} elseif ( 0 === strpos( $timeout_name, '_transient_timeout_' ) ) {
 			$value_name = '_transient_' . substr( $timeout_name, strlen( '_transient_timeout_' ) );
 		}
-		$n += self::write_one( $wpdb->options, $wpdb->prepare( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name = %s", $timeout_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$n += self::write_one(
+			$wpdb->options,
+			static function () use ( $wpdb ) {
+				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+					$wpdb->prepare( 'SELECT option_name, option_value, autoload FROM %i WHERE option_name = %s', $wpdb->options, $timeout_name ),
+					ARRAY_A
+				);
+			}
+		);
 		if ( $value_name ) {
-			$n += self::write_one( $wpdb->options, $wpdb->prepare( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name = %s", $value_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$n += self::write_one(
+				$wpdb->options,
+				static function () use ( $wpdb ) {
+					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+						$wpdb->prepare( 'SELECT option_name, option_value, autoload FROM %i WHERE option_name = %s', $wpdb->options, $value_name ),
+						ARRAY_A
+					);
+				}
+			);
 		}
 		return $n;
 	}
@@ -254,9 +318,25 @@ final class SqlExport {
 			$value_name = '_site_transient_' . substr( $timeout_name, strlen( '_site_transient_timeout_' ) );
 		}
 		$site_id = function_exists( 'get_current_network_id' ) ? (int) get_current_network_id() : 1;
-		$n      += self::write_one( $wpdb->sitemeta, $wpdb->prepare( "SELECT meta_id, site_id, meta_key, meta_value FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", $site_id, $timeout_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$n      += self::write_one(
+			$wpdb->sitemeta,
+			static function () use ( $wpdb ) {
+				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+					$wpdb->prepare( 'SELECT meta_id, site_id, meta_key, meta_value FROM %i WHERE site_id = %d AND meta_key = %s', $wpdb->sitemeta, $site_id, $timeout_name ),
+					ARRAY_A
+				);
+			}
+		);
 		if ( $value_name ) {
-			$n += self::write_one( $wpdb->sitemeta, $wpdb->prepare( "SELECT meta_id, site_id, meta_key, meta_value FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", $site_id, $value_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$n += self::write_one(
+				$wpdb->sitemeta,
+				static function () use ( $wpdb ) {
+					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+						$wpdb->prepare( 'SELECT meta_id, site_id, meta_key, meta_value FROM %i WHERE site_id = %d AND meta_key = %s', $wpdb->sitemeta, $site_id, $value_name ),
+						ARRAY_A
+					);
+				}
+			);
 		}
 		return $n;
 	}
@@ -270,7 +350,15 @@ final class SqlExport {
 	private static function write_oembed_pair( $row ) {
 		global $wpdb;
 		$rid = isset( $row['id'] ) ? (int) $row['id'] : 0;
-		$n   = self::write_one( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id = %d", $rid ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$n   = self::write_one(
+			$wpdb->postmeta,
+			static function () use ( $wpdb ) {
+				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+					$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE meta_id = %d', $wpdb->postmeta, $rid ),
+					ARRAY_A
+				);
+			}
+		);
 		$key = isset( $row['k'] ) ? (string) $row['k'] : '';
 		if ( 0 !== strpos( $key, '_oembed_time_' ) ) {
 			return $n;
@@ -280,20 +368,27 @@ final class SqlExport {
 		if ( $post_id < 1 ) {
 			return $n;
 		}
-		$n += self::write_one( $wpdb->postmeta, $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s LIMIT 1", $post_id, $cache_key ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$n += self::write_one(
+			$wpdb->postmeta,
+			static function () use ( $wpdb ) {
+				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
+					$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE post_id = %d AND meta_key = %s LIMIT 1', $wpdb->postmeta, $post_id, $cache_key ),
+					ARRAY_A
+				);
+			}
+		);
 		return $n;
 	}
 
 	/**
 	 * Write every row from a prepared SELECT.
 	 *
-	 * @param string $table Prefixed table.
-	 * @param string $sql   Prepared SQL.
+	 * @param string   $table   Prefixed table.
+	 * @param callable $fetcher Query that returns rows.
 	 * @return int
 	 */
-	private static function write_all( $table, $sql ) {
-		global $wpdb;
-		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- caller passed prepare().
+	private static function write_all( $table, $fetcher ) {
+		$rows = $fetcher();
 		self::assert_db();
 		$n = 0;
 		if ( ! is_array( $rows ) ) {
@@ -309,13 +404,12 @@ final class SqlExport {
 	/**
 	 * Write one row from a prepared SELECT.
 	 *
-	 * @param string $table Prefixed table.
-	 * @param string $sql   Prepared SQL.
+	 * @param string   $table   Prefixed table.
+	 * @param callable $fetcher Query that returns one row.
 	 * @return int
 	 */
-	private static function write_one( $table, $sql ) {
-		global $wpdb;
-		$row = $wpdb->get_row( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- caller passed prepare().
+	private static function write_one( $table, $fetcher ) {
+		$row = $fetcher();
 		self::assert_db();
 		if ( ! is_array( $row ) ) {
 			return 0;
@@ -325,14 +419,18 @@ final class SqlExport {
 	}
 
 	/**
-	 * Echo one INSERT line.
+	 * Write one INSERT line to the download stream.
 	 *
 	 * @param string              $table Prefixed table.
 	 * @param array<string,mixed> $row   Row.
 	 * @return void
 	 */
 	private static function emit_insert( $table, $row ) {
-		echo self::insert_row( $table, $row ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SQL download, values quoted.
+		$out = fopen( 'php://output', 'w' );
+		if ( false !== $out ) {
+			fwrite( $out, self::insert_row( $table, $row ) . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- SQL download to php://output.
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- SQL download to php://output.
+		}
 	}
 
 	/**

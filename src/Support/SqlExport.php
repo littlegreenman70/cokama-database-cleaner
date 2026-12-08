@@ -139,7 +139,7 @@ final class SqlExport {
 		if ( Categories::ORPHANED_POSTMETA === $id && $rid ) {
 			return self::write_one(
 				$wpdb->postmeta,
-				static function () use ( $wpdb ) {
+				static function () use ( $wpdb, $rid ) {
 					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 						$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE meta_id = %d', $wpdb->postmeta, $rid ),
 						ARRAY_A
@@ -150,7 +150,7 @@ final class SqlExport {
 		if ( Categories::ORPHANED_COMMENTMETA === $id && $rid ) {
 			return self::write_one(
 				$wpdb->commentmeta,
-				static function () use ( $wpdb ) {
+				static function () use ( $wpdb, $rid ) {
 					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 						$wpdb->prepare( 'SELECT meta_id, comment_id, meta_key, meta_value FROM %i WHERE meta_id = %d', $wpdb->commentmeta, $rid ),
 						ARRAY_A
@@ -170,7 +170,7 @@ final class SqlExport {
 		if ( Categories::ORPHANED_USERMETA === $id && $rid ) {
 			return self::write_one(
 				$wpdb->usermeta,
-				static function () use ( $wpdb ) {
+				static function () use ( $wpdb, $rid ) {
 					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 						$wpdb->prepare( 'SELECT umeta_id, user_id, meta_key, meta_value FROM %i WHERE umeta_id = %d', $wpdb->usermeta, $rid ),
 						ARRAY_A
@@ -208,7 +208,7 @@ final class SqlExport {
 		++$n;
 		$n       += self::write_all(
 			$wpdb->postmeta,
-			static function () use ( $wpdb ) {
+			static function () use ( $wpdb, $post_id ) {
 				return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 					$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE post_id = %d ORDER BY meta_id ASC', $wpdb->postmeta, $post_id ),
 					ARRAY_A
@@ -217,7 +217,7 @@ final class SqlExport {
 		);
 		$n       += self::write_all(
 			$wpdb->term_relationships,
-			static function () use ( $wpdb ) {
+			static function () use ( $wpdb, $post_id ) {
 				return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 					$wpdb->prepare( 'SELECT object_id, term_taxonomy_id, term_order FROM %i WHERE object_id = %d ORDER BY term_taxonomy_id ASC', $wpdb->term_relationships, $post_id ),
 					ARRAY_A
@@ -252,7 +252,7 @@ final class SqlExport {
 		++$n;
 		$n += self::write_all(
 			$wpdb->commentmeta,
-			static function () use ( $wpdb ) {
+			static function () use ( $wpdb, $comment_id ) {
 				return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 					$wpdb->prepare( 'SELECT meta_id, comment_id, meta_key, meta_value FROM %i WHERE comment_id = %d ORDER BY meta_id ASC', $wpdb->commentmeta, $comment_id ),
 					ARRAY_A
@@ -279,7 +279,7 @@ final class SqlExport {
 		}
 		$n += self::write_one(
 			$wpdb->options,
-			static function () use ( $wpdb ) {
+			static function () use ( $wpdb, $timeout_name ) {
 				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 					$wpdb->prepare( 'SELECT option_name, option_value, autoload FROM %i WHERE option_name = %s', $wpdb->options, $timeout_name ),
 					ARRAY_A
@@ -289,7 +289,7 @@ final class SqlExport {
 		if ( $value_name ) {
 			$n += self::write_one(
 				$wpdb->options,
-				static function () use ( $wpdb ) {
+				static function () use ( $wpdb, $value_name ) {
 					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 						$wpdb->prepare( 'SELECT option_name, option_value, autoload FROM %i WHERE option_name = %s', $wpdb->options, $value_name ),
 						ARRAY_A
@@ -316,7 +316,7 @@ final class SqlExport {
 		$site_id = function_exists( 'get_current_network_id' ) ? (int) get_current_network_id() : 1;
 		$n      += self::write_one(
 			$wpdb->sitemeta,
-			static function () use ( $wpdb ) {
+			static function () use ( $wpdb, $site_id, $timeout_name ) {
 				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 					$wpdb->prepare( 'SELECT meta_id, site_id, meta_key, meta_value FROM %i WHERE site_id = %d AND meta_key = %s', $wpdb->sitemeta, $site_id, $timeout_name ),
 					ARRAY_A
@@ -326,7 +326,7 @@ final class SqlExport {
 		if ( $value_name ) {
 			$n += self::write_one(
 				$wpdb->sitemeta,
-				static function () use ( $wpdb ) {
+				static function () use ( $wpdb, $site_id, $value_name ) {
 					return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 						$wpdb->prepare( 'SELECT meta_id, site_id, meta_key, meta_value FROM %i WHERE site_id = %d AND meta_key = %s', $wpdb->sitemeta, $site_id, $value_name ),
 						ARRAY_A
@@ -348,7 +348,7 @@ final class SqlExport {
 		$rid = isset( $row['id'] ) ? (int) $row['id'] : 0;
 		$n   = self::write_one(
 			$wpdb->postmeta,
-			static function () use ( $wpdb ) {
+			static function () use ( $wpdb, $rid ) {
 				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 					$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE meta_id = %d', $wpdb->postmeta, $rid ),
 					ARRAY_A
@@ -366,7 +366,7 @@ final class SqlExport {
 		}
 		$n += self::write_one(
 			$wpdb->postmeta,
-			static function () use ( $wpdb ) {
+			static function () use ( $wpdb, $post_id, $cache_key ) {
 				return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- SQL export of selected cleaner rows.
 					$wpdb->prepare( 'SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE post_id = %d AND meta_key = %s LIMIT 1', $wpdb->postmeta, $post_id, $cache_key ),
 					ARRAY_A

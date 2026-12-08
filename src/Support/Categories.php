@@ -795,22 +795,6 @@ final class Categories {
 		);
 	}
 
-	/**
-	 * Build the FROM/WHERE fragment for orphaned term relationships.
-	 *
-	 * @return array{from_where:string,args:array<int,string>}|null
-	 */
-	private static function term_rel_sql() {
-		// Kept for callers that only need to know whether any post-attached taxonomies exist.
-		$names = self::post_attached_taxonomy_names();
-		if ( ! $names ) {
-			return null;
-		}
-		return array(
-			'from_where' => '',
-			'args'       => $names,
-		);
-	}
 
 	/**
 	 * Count trashed posts whose _wp_trash_meta_time is older than the trash window.

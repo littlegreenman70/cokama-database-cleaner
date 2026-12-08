@@ -46,6 +46,5 @@ final class SqlExportTest extends TestCase {
 		$this->assertStringContainsString( 'EXPORT FAILED', $src );
 		$this->assertStringContainsString( 'write_post_tree', $src );
 		$this->assertStringContainsString( 'term_order', $src );
-		$this->assertStringContainsString( 'set_time_limit', $src );
 	}
 }

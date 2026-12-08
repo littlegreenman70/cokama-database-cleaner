@@ -49,11 +49,7 @@ final class SqlExport {
 	 * @return void
 	 */
 	public static function stream( $categories ) {
-		if ( function_exists( 'set_time_limit' ) ) {
-			// Allow a long download; the END marker shows if the stream was cut off.
-
-			set_time_limit( 0 );
-		}
+		// Long exports rely on the END OF EXPORT marker if PHP cuts the stream short.
 		nocache_headers();
 		header( 'Content-Type: application/sql; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="cokama-database-cleaner-' . gmdate( 'Ymd-His' ) . '.sql"' );

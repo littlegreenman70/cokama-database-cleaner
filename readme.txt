@@ -31,7 +31,7 @@ Installing it changes nothing. No category is ticked. There is no OPTIMIZE TABLE
 
 It also reports autoloaded options size and tables with overhead, with no delete button on those.
 
-More free plugins and help from iWorks Ireland: https://cokama.com/tools/
+More free plugins and help from iWorks Ireland: https://cokama.com/plugins/
 
 == Installation ==
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Cokama Database Cleaner
- * Plugin URI:        https://cokama.com/tools/database-cleaner/
+ * Plugin URI:        https://cokama.com/plugins/database-cleaner/
  * Description:       Finds database clutter, shows a preview, and deletes only what you tick after you confirm a backup.
  * Version:           1.2.22
  * Requires at least: 6.5

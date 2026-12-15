@@ -76,10 +76,10 @@ final class SqlExport {
 	 * @return void
 	 */
 	public static function write( $categories ) {
-		echo "-- Cokama Database Cleaner undo file\n";
-		echo "-- This is an undo file for the rows this clean removes, not a full backup.\n";
-		echo "-- Take a full database backup through your host or a backup plugin first.\n";
-		echo "-- Attachment files on disk are not included.\n\n";
+		echo '-- ' . esc_html__( 'Cokama Database Cleaner undo file', 'cokama-database-cleaner' ) . "\n";
+		echo '-- ' . esc_html__( 'This is an undo file for the rows this clean removes, not a full backup.', 'cokama-database-cleaner' ) . "\n";
+		echo '-- ' . esc_html__( 'Take a full database backup through your host or a backup plugin first.', 'cokama-database-cleaner' ) . "\n";
+		echo '-- ' . esc_html__( 'Attachment files on disk are not included.', 'cokama-database-cleaner' ) . "\n\n";
 
 		$count = 0;
 		try {
@@ -110,9 +110,17 @@ final class SqlExport {
 				}
 				echo "\n";
 			}
-			echo '-- END OF EXPORT, ' . (int) $count . " rows\n";
+			echo sprintf(
+				/* translators: %d: number of exported rows */
+				esc_html__( '-- END OF EXPORT, %d rows', 'cokama-database-cleaner' ),
+				(int) $count
+			) . "\n";
 		} catch ( \Throwable $e ) {
-			echo '-- EXPORT FAILED: ' . esc_html( $e->getMessage() ) . "\n";
+			echo '-- ' . sprintf(
+				/* translators: %s: error message */
+				esc_html__( 'EXPORT FAILED: %s', 'cokama-database-cleaner' ),
+				esc_html( $e->getMessage() )
+			) . "\n";
 		}
 	}
 

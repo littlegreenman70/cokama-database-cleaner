@@ -65,6 +65,10 @@ Yes. There is no paid upgrade inside this plugin.
 
 No. It only reads and, when you ask, writes your own WordPress database.
 
+= Can I help translate it? =
+
+Yes. Translations can be improved on translate.wordpress.org.
+
 == Screenshots ==
 
 1. Scan with leftover categories still unticked. Nothing is deleted yet.
@@ -76,6 +80,7 @@ No. It only reads and, when you ask, writes your own WordPress database.
 == Changelog ==
 
 = 1.2.21 =
+* Translation ready, with German, French, Spanish, Italian and Dutch included.
 * Stricter input sanitising and safer database queries. Readme wording.
 * Renamed to Cokama Database Cleaner. Improved file path handling and output escaping.
 * Plugin links now point to cokama.com.

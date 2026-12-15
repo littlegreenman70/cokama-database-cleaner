@@ -112,10 +112,11 @@ final class Plugin {
 		wp_enqueue_script(
 			'cokama-dc-admin',
 			COKAMA_DC_URL . 'assets/js/admin.js',
-			array( 'jquery', 'cokama_dc-iwt-core' ),
+			array( 'jquery', 'cokama_dc-iwt-core', 'wp-i18n' ),
 			COKAMA_DC_VERSION,
 			true
 		);
+		wp_set_script_translations( 'cokama-dc-admin', 'cokama-database-cleaner', COKAMA_DC_PATH . 'languages' );
 		$labels = array();
 		foreach ( array_merge( Categories::deletable_ids(), Categories::report_ids() ) as $id ) {
 			$labels[ $id ] = Categories::label( $id );

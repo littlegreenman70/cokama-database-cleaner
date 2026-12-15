@@ -4,7 +4,7 @@ Tags: database, cleanup, transients, revisions, orphaned
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.21
+Stable tag: 1.2.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,9 @@ Yes. Translations can be improved on translate.wordpress.org.
 
 == Changelog ==
 
+= 1.2.22 =
+* Version 1.2.22.
+
 = 1.2.21 =
 * Translation ready, with German, French, Spanish, Italian and Dutch included.
 * Stricter input sanitising and safer database queries. Readme wording.
@@ -100,6 +103,9 @@ Yes. Translations can be improved on translate.wordpress.org.
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.22 =
+Version 1.2.22.
 
 = 1.2.21 =
 Renamed to Cokama Database Cleaner. Improved file path handling and output escaping. Plugin links now point to cokama.com.

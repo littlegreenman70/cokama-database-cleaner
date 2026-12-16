@@ -1,0 +1,943 @@
+# Draft translation, needs a native speaker review
+# Copyright (C) 2026 iWorks Ireland
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cokama Database Cleaner 1.2.22\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cokama-database-cleaner\n"
+"POT-Creation-Date: 2026-12-15T18:05:58+00:00\n"
+"PO-Revision-Date: 2026-12-15 18:00+0000\n"
+"Last-Translator: Cokama draft\n"
+"Language-Team: French\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: cokama-database-cleaner\n"
+"X-Generator: Cokama draft\n"
+
+#. Plugin Name of the plugin
+#: cokama-database-cleaner.php
+msgid "Cokama Database Cleaner"
+msgstr "Cokama Database Cleaner"
+
+#. Plugin URI of the plugin
+#: cokama-database-cleaner.php
+msgid "https://cokama.com/tools/database-cleaner/"
+msgstr "https://cokama.com/tools/database-cleaner/"
+
+#. Description of the plugin
+#: cokama-database-cleaner.php src/Plugin.php:80
+msgid ""
+"Finds database clutter, shows a preview, and deletes only what you tick "
+"after you confirm a backup."
+msgstr ""
+"Trouver la base de données encombrée, affiche un aperçu, et supprime "
+"seulement ce que vous cochez après avoir confirmé une sauvegarde."
+
+#. Author of the plugin
+#: cokama-database-cleaner.php
+msgid "iWorks Ireland"
+msgstr "iWorks Ireland"
+
+#. Author URI of the plugin
+#: cokama-database-cleaner.php
+msgid "https://cokama.com/"
+msgstr "https://cokama.com/"
+
+#. translators: 1: required PHP version, 2: current PHP version
+#: cokama-database-cleaner.php:47
+#, php-format
+msgid ""
+"Cokama Database Cleaner requires PHP %1$s or higher. This site is running "
+"PHP %2$s."
+msgstr ""
+"Cokama Database Cleaner exige PHP %1$s ou plus. Ce site est en cours "
+"d'exécution PHP %2$s."
+
+#. translators: 1: required WordPress version, 2: current WordPress version
+#: cokama-database-cleaner.php:60
+#, php-format
+msgid ""
+"Cokama Database Cleaner requires WordPress %1$s or higher. This site is "
+"running WordPress %2$s."
+msgstr ""
+"Cokama Database Cleaner exige WordPress %1$s ou plus. Ce site est en cours "
+"d'exécution WordPress %2$s."
+
+#: cokama-database-cleaner.php:71
+msgid ""
+"Cokama Database Cleaner is missing its vendor-prefixed library. Run composer"
+" install, or install the release zip from cokama.com."
+msgstr ""
+"Cokama Database Cleaner manque sa bibliothèque préfixée par le fournisseur. "
+"Exécutez l'installation du compositeur, ou installez le zip de libération "
+"depuis cokama.com."
+
+#: cokama-database-cleaner.php:101
+msgid "Cokama Database Cleaner could not load its shared tools library."
+msgstr ""
+"Cokama Database Cleaner n'a pas pu charger sa bibliothèque d'outils "
+"partagés."
+
+#: src/Admin/Ajax.php:58
+msgid "You cannot run this tool."
+msgstr "Vous ne pouvez pas lancer cet outil."
+
+#: src/Admin/Ajax.php:72 src/Admin/Ajax.php:98 src/Admin/Ajax.php:133
+#: src/Admin/Screens.php:251
+msgid ""
+"That category is network-level. A network administrator can run it on the "
+"main site."
+msgstr ""
+"Cette catégorie est au niveau du réseau. Un administrateur réseau peut "
+"l'exécuter sur le site principal."
+
+#: src/Admin/Ajax.php:78
+msgid "The count query failed. Check wp-content/debug.log."
+msgstr "La requête de comptage a échoué. Vérifiez wp-content/debug.log."
+
+#: src/Admin/Ajax.php:121
+msgid "Tick “I have a recent backup of this site” first."
+msgstr "Cochez -J'ai une récente sauvegarde de ce site."
+
+#: src/Admin/Ajax.php:136 src/Plugin.php:144
+msgid "Open Show me for each ticked category before cleaning."
+msgstr "Afficher pour chaque catégorie cochée avant le nettoyage."
+
+#: src/Admin/Ajax.php:142
+msgid "Tick at least one category."
+msgstr "Cochez au moins une catégorie."
+
+#: src/Admin/Ajax.php:156 src/Admin/Ajax.php:181 src/Plugin.php:147
+msgid ""
+"This clean paused more than 24 hours ago. Scan again and start a new clean."
+msgstr ""
+"Ce nettoyage s'est arrêté il y a plus de 24 heures. Scanner à nouveau et "
+"commencer un nouveau propre."
+
+#: src/Admin/Screens.php:56 src/Admin/Screens.php:220
+#: src/Admin/Screens.php:243
+msgid "Sorry, you are not allowed to do that."
+msgstr "Désolé, vous n'avez pas le droit de faire ça."
+
+#: src/Admin/Screens.php:64
+msgid "Scan"
+msgstr "Analyse"
+
+#: src/Admin/Screens.php:65
+msgid "Last run"
+msgstr "Dernière exécution"
+
+#: src/Admin/Screens.php:66
+msgid "Settings"
+msgstr "Paramètres"
+
+#: src/Admin/Screens.php:88
+msgid ""
+"Deletions are permanent. Take a full database backup through your host or a "
+"backup plugin first. The SQL download is an undo file for the rows this "
+"clean removes, not a full backup."
+msgstr ""
+"Les suppressions sont permanentes. Prenez une sauvegarde complète de la base"
+" de données via votre hôte ou un plugin de sauvegarde d'abord. Le "
+"téléchargement SQL est un fichier de désactivation pour les lignes que ce "
+"clean supprime, pas une sauvegarde complète."
+
+#: src/Admin/Screens.php:89
+msgid ""
+"Nothing is selected. Open Show me for each category, tick what you want to "
+"clean, confirm you have a backup, then download the SQL if you want an undo "
+"file. Installing this plugin changes nothing."
+msgstr ""
+"Rien n'est sélectionné. Ouvrez Afficher pour chaque catégorie, cochez ce que"
+" vous voulez nettoyer, confirmez que vous avez une sauvegarde, puis "
+"téléchargez le SQL si vous voulez un fichier défaire. L'installation de ce "
+"plugin ne change rien."
+
+#: src/Admin/Screens.php:92
+msgid ""
+"Orphaned user meta and expired site transients are network-level. A network "
+"administrator can run them on the main site."
+msgstr ""
+"Les méta-utilisateurs orphelins et les transitoires du site expirés sont au "
+"niveau du réseau. Un administrateur réseau peut les exécuter sur le site "
+"principal."
+
+#: src/Admin/Screens.php:96 src/Admin/Screens.php:152
+msgid "Category"
+msgstr "Catégorie"
+
+#: src/Admin/Screens.php:96
+msgid "Count"
+msgstr "Nombre"
+
+#: src/Admin/Screens.php:102
+msgid "Show me"
+msgstr "Montre-moi."
+
+#: src/Admin/Screens.php:107
+msgid "Report only (this plugin will not delete these)"
+msgstr "Signaler seulement (ce plugin ne supprimera pas ces derniers)"
+
+#: src/Admin/Screens.php:108
+msgid ""
+"On InnoDB, “free space” is often a shared tablespace, not reclaimable per "
+"table. Values under 1 MB are hidden."
+msgstr ""
+"Sur InnoDB, l'espace libre est souvent un espace de table partagé, non "
+"récupérable par table. Les valeurs inférieures à 1 Mo sont cachées."
+
+#: src/Admin/Screens.php:120
+msgid ""
+"The SQL download is an undo file for the rows this clean removes, not a full"
+" backup. Take a full database backup through your host or a backup plugin "
+"first."
+msgstr ""
+"Le téléchargement SQL est un fichier de désactivation pour les lignes que ce"
+" clean supprime, pas une sauvegarde complète. Prenez une sauvegarde complète"
+" de la base de données via votre hôte ou un plugin de sauvegarde d'abord."
+
+#: src/Admin/Screens.php:121
+msgid "Download these rows as SQL"
+msgstr "Télécharger ces lignes sous SQL"
+
+#: src/Admin/Screens.php:124
+msgid "I have a recent backup of this site"
+msgstr "J'ai une récente sauvegarde de ce site"
+
+#: src/Admin/Screens.php:125
+msgid "Not running."
+msgstr "Ne pas courir."
+
+#: src/Admin/Screens.php:131
+msgid "Clean selected"
+msgstr "Nettoyer la sélection"
+
+#: src/Admin/Screens.php:132
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:72
+msgid "Resume"
+msgstr "Reprendre"
+
+#: src/Admin/Screens.php:135
+msgid ""
+"A previous clean paused more than 24 hours ago. Scan again and start a new "
+"clean."
+msgstr ""
+"Un précédent nettoyage s'est arrêté il y a plus de 24 heures. Scanner à "
+"nouveau et commencer un nouveau propre."
+
+#: src/Admin/Screens.php:137
+msgid ""
+"A clean is already in progress. Resume to continue from where it stopped."
+msgstr ""
+"Un nettoyage est déjà en cours. Reprendre pour continuer d'où il s'est "
+"arrêté."
+
+#: src/Admin/Screens.php:151
+msgid "Last clean"
+msgstr "Dernier nettoyage"
+
+#: src/Admin/Screens.php:152
+msgid "Rows removed"
+msgstr "Lignes enlevées"
+
+#: src/Admin/Screens.php:152
+msgid "Bytes (approx)"
+msgstr "(environ)"
+
+#: src/Admin/Screens.php:166
+msgid "Previous runs"
+msgstr "Exécutions précédentes"
+
+#: src/Admin/Screens.php:168
+msgid "No cleans yet."
+msgstr "Pas encore de nettoyage."
+
+#: src/Admin/Screens.php:195
+msgid "Keep revisions"
+msgstr "Conserver les révisions"
+
+#: src/Admin/Screens.php:197
+msgid "When cleaning revisions, keep the last N per post. Default 5."
+msgstr ""
+"Lors du nettoyage des révisions, gardez le dernier N par poste. Par défaut "
+"5."
+
+#: src/Admin/Screens.php:198
+msgid "Weekly clean"
+msgstr "Nettoyage hebdomadaire"
+
+#: src/Admin/Screens.php:199
+msgid ""
+"Once a week, clean the low-risk categories ticked below (off by default)."
+msgstr ""
+"Une fois par semaine, nettoyez les catégories à faible risque cochées ci-"
+"dessous (arrêt par défaut)."
+
+#: src/Admin/Screens.php:200
+msgid ""
+"Weekly schedule may only include expired transients, expired oEmbed cache, "
+"and spam comments older than 15 days. It will not start while a manual clean"
+" is unfinished."
+msgstr ""
+"L'horaire hebdomadaire ne peut comprendre que les transitoires expirés, les "
+"caches périmés et les commentaires de spam de plus de 15 jours. Il ne "
+"démarrera pas tant qu'un nettoyage manuel n'est pas terminé."
+
+#: src/Admin/Screens.php:208
+msgid "Save settings"
+msgstr "Enregistrer les paramètres"
+
+#: src/Admin/Screens.php:210
+msgid ""
+"This plugin never runs OPTIMIZE TABLE. That locks tables on shared hosting."
+msgstr ""
+"Ce plugin n'exécute jamais OPTIMIZE TABLE. Cela verrouille les tables sur "
+"l'hébergement partagé."
+
+#: src/Plugin.php:75 src/Plugin.php:91 src/Plugin.php:92
+msgid "Database Cleaner"
+msgstr "Nettoyeur de bases de données"
+
+#: src/Plugin.php:82
+msgid "Nothing is deleted until you preview it and confirm you have a backup."
+msgstr ""
+"Rien n'est supprimé jusqu'à ce que vous l'aperçus et confirmez que vous avez"
+" une sauvegarde."
+
+#: src/Plugin.php:84
+msgid ""
+"Want your database kept lean without the risk? iWorks Ireland can look after"
+" it on a yearly plan →"
+msgstr ""
+"Voulez-vous garder votre base de données maigre sans risque? iWorks Ireland "
+"peut s'en occuper sur un plan annuel →"
+
+#. translators: 1: number of rows, 2: category labels
+#: src/Plugin.php:125
+#, php-format
+msgid ""
+"This will permanently delete %1$d rows from: %2$s. This can't be undone. "
+"Continue?"
+msgstr ""
+"Cela supprimera définitivement les lignes %1$d de : %2$s. Ça ne peut pas "
+"être annulé. Continuez ?"
+
+#: src/Plugin.php:134
+msgid "Cleaning a batch of rows…"
+msgstr "Nettoyage d'un lot de lignes..."
+
+#: src/Plugin.php:135
+msgid "Clean finished."
+msgstr "C'est fini."
+
+#: src/Plugin.php:136
+msgid "Clean finished"
+msgstr "Nettoyer fini"
+
+#: src/Plugin.php:137
+msgid "None."
+msgstr "Aucune."
+
+#: src/Plugin.php:138
+msgid "Stopped. Click Resume to continue from here."
+msgstr "Arrête. Cliquez sur Reprendre pour continuer à partir d'ici."
+
+#: src/Plugin.php:139
+msgid ""
+"The clean stopped because the request failed. Check you are still logged in,"
+" then click Resume."
+msgstr ""
+"Le nettoyage s'est arrêté parce que la demande a échoué. Vérifiez que vous "
+"êtes toujours connecté, puis cliquez sur Reprendre."
+
+#: src/Plugin.php:140
+msgid "Your login session expired. Refresh this page, then click Resume."
+msgstr ""
+"Votre session de connexion a expiré. Rafraîchir cette page, puis cliquez sur"
+" Reprendre."
+
+#: src/Plugin.php:141
+msgid ""
+"The server took too long to answer. Click Resume to try the same batch "
+"again."
+msgstr ""
+"Le serveur a mis trop de temps à répondre. Cliquez sur Reprendre pour "
+"essayer le même lot à nouveau."
+
+#: src/Plugin.php:142
+msgid ""
+"The server returned an error (HTTP 500). Click Resume. If it happens again, "
+"look in wp-content/debug.log."
+msgstr ""
+"Le serveur a retourné une erreur (HTTP 500). Cliquez sur Résumer. Si cela se"
+" reproduit, regardez dans wp-content/debug.log."
+
+#: src/Plugin.php:143
+msgid ""
+"Tick at least one category and confirm you have a recent backup before "
+"cleaning."
+msgstr ""
+"Cochez au moins une catégorie et confirmez que vous avez une sauvegarde "
+"récente avant de nettoyer."
+
+#: src/Plugin.php:145
+msgid "Count failed"
+msgstr "Le compte a échoué"
+
+#: src/Plugin.php:146
+msgid "A category count failed. You can retry by refreshing this page."
+msgstr ""
+"Un compte de catégorie a échoué. Vous pouvez réessayer en rafraîchissant "
+"cette page."
+
+#: src/Support/Categories.php:191
+msgid "Expired transients"
+msgstr "Transitoires périmés"
+
+#: src/Support/Categories.php:192
+msgid "Expired site transients (network)"
+msgstr "Transitoires du site expirés (réseau)"
+
+#: src/Support/Categories.php:193
+msgid "Orphaned post meta (post gone)"
+msgstr "Méta du post-orphelin (post absent)"
+
+#: src/Support/Categories.php:194
+msgid "Orphaned comment meta"
+msgstr "Commentaire orphelin méta"
+
+#: src/Support/Categories.php:195
+msgid "Orphaned term relationships"
+msgstr "Relations à terme orphelines"
+
+#: src/Support/Categories.php:196
+msgid "Orphaned user meta (user gone)"
+msgstr "Méta de l'utilisateur orphelin (utilisateur disparu)"
+
+#: src/Support/Categories.php:197
+msgid "Old post revisions (keep the last N per post)"
+msgstr "Anciennes révisions de poste (conserver la dernière N par poste)"
+
+#: src/Support/Categories.php:198
+msgid "Auto-drafts older than 7 days"
+msgstr "Auto-ébauches de plus de 7 jours"
+
+#. translators: %d: number of days
+#: src/Support/Categories.php:201
+#, php-format
+msgid "Trashed posts older than %d days"
+msgstr "Postes piégés plus anciens que les jours %d"
+
+#: src/Support/Categories.php:204
+msgid "Spam comments older than 15 days"
+msgstr "Commentaires pourriels plus de 15 jours"
+
+#. translators: %d: number of days
+#: src/Support/Categories.php:207
+#, php-format
+msgid "Trashed comments older than %d days"
+msgstr "Commentaires piégés plus âgés que les jours %d"
+
+#: src/Support/Categories.php:210
+msgid "Expired oEmbed cache"
+msgstr "Cache expiré oEmbed"
+
+#: src/Support/Categories.php:211
+msgid "Largest autoloaded options (report only)"
+msgstr ""
+"Les plus grandes options de chargement automatique (rapporter seulement)"
+
+#: src/Support/Categories.php:212
+msgid "Tables with overhead (report only)"
+msgstr "Tableaux avec frais généraux (rapport seulement)"
+
+#: src/Support/Categories.php:225
+msgid ""
+"Timeout rows whose timestamp is in the past, plus their matching value rows."
+" Direct deletes so this still finishes when an object cache is in use. "
+"Orphaned timeout rows (value already gone) are included."
+msgstr ""
+"Les lignes timeout dont l'horodatage est dans le passé, plus leurs lignes de"
+" valeur correspondantes. Direct supprime donc cela se termine quand un cache"
+" objet est utilisé. Les lignes de timeout orphelines (valeur déjà disparue) "
+"sont incluses."
+
+#: src/Support/Categories.php:226
+msgid ""
+"Network site transients in sitemeta. Shown only to network admins on the "
+"main site."
+msgstr ""
+"Transitoires du site réseau dans le sitemeta. Présenté uniquement aux "
+"administrateurs de réseau sur le site principal."
+
+#: src/Support/Categories.php:227
+msgid ""
+"Post meta whose post_id is not a row in posts. Meta on drafts and private "
+"posts is left alone."
+msgstr ""
+"Post meta dont l'post_id n'est pas une ligne dans les messages. Meta sur les"
+" brouillons et les postes privés est laissé seul."
+
+#: src/Support/Categories.php:228
+msgid "Comment meta whose comment_id is not a row in comments."
+msgstr ""
+"Comment méta dont comment_id n'est pas une ligne dans les commentaires."
+
+#: src/Support/Categories.php:229
+msgid ""
+"Term relationships whose taxonomy is registered and attached only to post "
+"types (plus link_category for links), and whose object no longer exists. "
+"Taxonomies that are not registered right now, including those attached to "
+"users, are left alone."
+msgstr ""
+"Relations à terme dont la taxonomie est enregistrée et attachée uniquement "
+"aux types de poste (plus link_category pour les liens), et dont l'objet "
+"n'existe plus. Les taxonomies qui ne sont pas enregistrées en ce moment, y "
+"compris celles qui sont rattachées aux utilisateurs, sont laissées seules."
+
+#: src/Support/Categories.php:230
+msgid ""
+"User meta whose user_id is not a row in users. On multisite this is network-"
+"level and only the network admin on the main site can run it."
+msgstr ""
+"Méta utilisateur dont user_id n'est pas une ligne dans les utilisateurs. Sur"
+" multisite, c'est le niveau réseau et seul l'administrateur réseau sur le "
+"site principal peut le faire fonctionner."
+
+#: src/Support/Categories.php:231
+msgid ""
+"Revisions beyond the last N per post (N is the Keep revisions setting). The "
+"newest N are kept."
+msgstr ""
+"Révisions au-delà du dernier N par poste (N est le réglage de Gardez les "
+"révisions). Les nouveaux N sont gardés."
+
+#: src/Support/Categories.php:232
+msgid ""
+"Auto-draft posts whose local post_date is older than 7 days. Newer auto-"
+"drafts are left alone."
+msgstr ""
+"Affiches d'ébauche automatique dont l'post_date local est de plus de 7 "
+"jours. Les nouveaux auto-draps sont laissés seuls."
+
+#: src/Support/Categories.php:233
+msgid ""
+"Trashed posts whose trash date (_wp_trash_meta_time) is older than the trash"
+" window. Deleting a trashed post also removes its comments, meta, revisions "
+"and attachment files."
+msgstr ""
+"Les messages piégés dont la date de la corbeille ( wp trash meta time) est "
+"plus ancienne que la fenêtre de corbeille. Suppression d'un poteau "
+"déchiqueté supprime également ses commentaires, méta, révisions et fichiers "
+"de pièces jointes."
+
+#: src/Support/Categories.php:234
+msgid ""
+"Comments marked spam whose GMT date is older than 15 days (Akismet's "
+"window). Newer spam is left alone."
+msgstr ""
+"Commentaires marqués spam dont la date GMT est plus de 15 jours (la fenêtre "
+"d'Akismet). Le spam nouveau est laissé seul."
+
+#: src/Support/Categories.php:235
+msgid "Trashed comments whose GMT date is older than the trash window."
+msgstr ""
+"Commentaires piégés dont la date GMT est plus ancienne que la fenêtre des "
+"poubelles."
+
+#: src/Support/Categories.php:236
+msgid ""
+"oEmbed timeout rows older than one day, plus the matching _oembed_* cache "
+"row."
+msgstr ""
+"oLes lignes de timeout enmbed plus anciennes qu'un jour, plus la ligne de "
+"cache  oembed * correspondante."
+
+#: src/Support/Categories.php:237
+msgid "Largest autoloaded options. Report only; nothing is deleted."
+msgstr ""
+"Les plus grandes options autochargées. Signaler seulement; rien n'est "
+"supprimé."
+
+#: src/Support/Categories.php:238
+msgid ""
+"Table Data_free of 1 MB or more. On InnoDB this free space is often a shared"
+" tablespace, not reclaimable per table. Report only."
+msgstr ""
+"Tableau Data_free de 1 Mo ou plus. Sur InnoDB, cet espace libre est souvent "
+"un espace de table partagé, non récupérable par table. Rapport seulement."
+
+#: src/Support/Categories.php:466
+msgid ""
+"Stopped this category because a batch removed 0 rows. Remaining rows were "
+"left in place."
+msgstr ""
+"Arrêt de cette catégorie parce qu'un lot a enlevé 0 lignes. Les rangées "
+"restantes étaient en place."
+
+#: src/Support/Categories.php:548
+msgid "Total autoloaded options size (bytes)"
+msgstr "Taille totale des options chargées automatiquement (octets)"
+
+#. translators: 1: category label, 2: confirmed row count
+#: src/Support/Job.php:266
+#, php-format
+msgid ""
+"Stopped “%1$s” because more rows appeared than the %2$d you confirmed. Scan "
+"again and confirm the new count before cleaning."
+msgstr ""
+"Arrêter --%1$s-- parce que plus de lignes sont apparues que l'%2$d que vous "
+"avez confirmé. Scanner à nouveau et confirmer le nouveau compte avant de "
+"nettoyer."
+
+#: src/Support/Scheduler.php:40
+msgid "Every five minutes (Cokama Database Cleaner)"
+msgstr "Toutes les cinq minutes (Cokama Database Cleaner)"
+
+#: src/Support/Scheduler.php:82
+msgid "Weekly clean skipped because a manual clean is still unfinished."
+msgstr "Nettoyant hebdomadaire car un nettoyage manuel est toujours inachevé."
+
+#: src/Support/Scheduler.php:126
+msgid "Not scheduled."
+msgstr "Pas prévu."
+
+#. translators: %s: local datetime
+#: src/Support/Scheduler.php:130
+#, php-format
+msgid "Next weekly clean: %s"
+msgstr "Nettoyage hebdomadaire suivant: %s"
+
+#: src/Support/SqlExport.php:79
+msgid "Cokama Database Cleaner undo file"
+msgstr "Cokama Database Cleaner annuler le fichier"
+
+#: src/Support/SqlExport.php:80
+msgid ""
+"This is an undo file for the rows this clean removes, not a full backup."
+msgstr ""
+"C'est un fichier de désactivation pour les lignes que ce clean supprime, pas"
+" une sauvegarde complète."
+
+#: src/Support/SqlExport.php:81
+msgid ""
+"Take a full database backup through your host or a backup plugin first."
+msgstr ""
+"Prenez une sauvegarde complète de la base de données via votre hôte ou un "
+"plugin de sauvegarde d'abord."
+
+#: src/Support/SqlExport.php:82
+msgid "Attachment files on disk are not included."
+msgstr "Les fichiers joints sur le disque ne sont pas inclus."
+
+#. translators: %d: number of exported rows
+#: src/Support/SqlExport.php:115
+#, php-format
+msgid "-- END OF EXPORT, %d rows"
+msgstr "-- FIN DE L'EXPORTATION, lignes %d"
+
+#. translators: %s: error message
+#: src/Support/SqlExport.php:121
+#, php-format
+msgid "EXPORT FAILED: %s"
+msgstr "EXPORTATION FAIBLE: %s"
+
+#: vendor-prefixed/cokama/tools-core/src/Report.php:56
+msgid "Site"
+msgstr "Site"
+
+#: vendor-prefixed/cokama/tools-core/src/Report.php:59
+msgid "Date"
+msgstr "Date"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:51
+msgid "Cokama Tools"
+msgstr "Cokama Tools"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:52
+msgid "Overview"
+msgstr "Aperçu"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:53
+msgid "Open"
+msgstr "Ouvrir"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:54
+msgid "More free Cokama plugins by iWorks Ireland"
+msgstr "Plus de plugins Cokama gratuits par iWorks Ireland"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:55
+msgid "More free Cokama plugins by iWorks Ireland →"
+msgstr "Plus de plugins Cokama gratuits par iWorks Ireland →"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:56
+msgid "Rate this plugin"
+msgstr "Évaluer ce plugin"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:57
+#: vendor-prefixed/assets/js/iwt-core.js:265
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:265
+msgid "Good"
+msgstr "Bon"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:58
+#: vendor-prefixed/assets/js/iwt-core.js:260
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:260
+msgid "Recommended"
+msgstr "Recommandé"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:59
+#: vendor-prefixed/assets/js/iwt-core.js:255
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:255
+msgid "Critical"
+msgstr "Critique"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:60
+#: vendor-prefixed/assets/js/iwt-core.js:271
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:271
+msgid "Info"
+msgstr "Info"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:61
+#: vendor-prefixed/assets/js/iwt-core.js:94
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:94
+msgid "Why it matters"
+msgstr "Pourquoi c'est important"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:62
+#: vendor-prefixed/assets/js/iwt-core.js:102
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:102
+msgid "How to fix"
+msgstr "Comment corriger"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:63
+#: vendor-prefixed/assets/js/iwt-core.js:516
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:516
+msgid "Copy"
+msgstr "Copier"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:64
+#: vendor-prefixed/assets/js/iwt-core.js:514
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:514
+msgid "Copied"
+msgstr "Copié"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:65
+msgid "Copy report"
+msgstr "Copier le rapport"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:66
+msgid "Download report"
+msgstr "Télécharger le rapport"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:67
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:109
+#: vendor-prefixed/assets/js/iwt-core.js:396
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:396
+msgid "Run checks"
+msgstr "Lancer les vérifications"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:68
+#: vendor-prefixed/assets/js/iwt-core.js:362
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:362
+msgid "Running…"
+msgstr "En cours…"
+
+#. translators: 1: current check number, 2: total checks
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:70
+#: vendor-prefixed/assets/js/iwt-core.js:340
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:340
+msgid "Checking {current} of {total}…"
+msgstr "Vérification de l'{current} de l'{total}..."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:71
+msgid "Cancel"
+msgstr "Annuler"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:73
+msgid "Start"
+msgstr "Démarrer"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:74
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:75
+msgid "Done"
+msgstr "Terminé"
+
+#. translators: {message}: error message
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:77
+msgid "Check failed: {message}"
+msgstr "La vérification a échoué : {message}"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:78
+msgid "No Cokama Tools plugins are active yet."
+msgstr "Aucun plugin Cokama Tools n'est encore actif."
+
+#. translators: {version}: version number
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:80
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:81
+msgid "Directory could not be read"
+msgstr "Impossible de lire le répertoire"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:82
+msgid "Looks like a backup folder that may not belong in production."
+msgstr ""
+"On dirait un dossier de sauvegarde qui n'appartient pas à la production."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:83
+msgid "Cache directory that can usually be rebuilt."
+msgstr "Cache répertoire qui peut généralement être reconstruit."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:84
+msgid "Version control metadata that should not ship to production."
+msgstr ""
+"Contrôler les métadonnées qui ne devraient pas être expédiées à la "
+"production."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:85
+msgid "Node.js dependencies folder, usually not needed on production."
+msgstr ""
+"Dossier des dépendances Node.js, habituellement pas nécessaire sur la "
+"production."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:86
+msgid "Log file that can grow large and may contain sensitive data."
+msgstr ""
+"Fichier journal qui peut croître en grande taille et peut contenir des "
+"données sensibles."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:87
+msgid "Archive file that may be leftover from a migration or backup."
+msgstr ""
+"Fichier d'archives qui peut être laissé à partir d'une migration ou de "
+"sauvegarde."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:88
+msgid "Large SQL dump that should not live in the web root."
+msgstr "Large dump SQL qui ne devrait pas vivre dans la racine web."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:89
+msgid "Progress"
+msgstr "Progression"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:90
+msgid "Check results"
+msgstr "Résultats des vérifications"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:91
+msgid "Health summary"
+msgstr "Résumé de santé"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:92
+msgid "Installed Cokama Tools plugins"
+msgstr "Plugins Cokama Tools installés"
+
+#. translators: {version}: version number
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:94
+msgid "v{version}"
+msgstr "v{version}"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:95
+msgid "Starting scan…"
+msgstr "Démarrage de l'analyse…"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:96
+msgid "Scanning…"
+msgstr "Analyse en cours…"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:97
+msgid "Scan complete"
+msgstr "Analyse terminée"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:98
+msgid "Scan again"
+msgstr "Relancer l'analyse"
+
+#. translators: {ago}: time since the scan finished
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:100
+msgid "Scan complete, {ago}"
+msgstr "Scanné, {ago}"
+
+#. translators: {count}: number of extra items
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:102
+#: vendor-prefixed/assets/js/iwt-core.js:150
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:150
+msgid "and {count} more"
+msgstr "et {count} plus"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:103
+msgid "Invalid nonce."
+msgstr "Nonce invalide."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:104
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Désolé, vous n'êtes pas autorisé à accéder à cette page."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:105
+msgid "No report data."
+msgstr "Aucune donnée de rapport."
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:106
+msgid "Cokama Tools styles could not be loaded; please reinstall the plugin"
+msgstr ""
+"Les styles Cokama Tools ne peuvent pas être chargés; veuillez réinstaller le"
+" plugin"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:107
+msgid "Run your first health check"
+msgstr "Faites votre premier bilan de santé"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:108
+msgid "Takes about 10 seconds and changes nothing on your site."
+msgstr "Cela prend environ 10 secondes et ne change rien sur votre site."
+
+#. translators: {count}: number of passed checks
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:111
+#: vendor-prefixed/assets/js/iwt-core.js:164
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:164
+msgid "Passed checks ({count})"
+msgstr "Vérifications réussies ({count})"
+
+#. translators: {count}: number of critical checks
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:113
+#: vendor-prefixed/assets/js/iwt-core.js:161
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:161
+msgid "Critical ({count})"
+msgstr "Critique ({count})"
+
+#. translators: {count}: number of recommended checks
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:115
+#: vendor-prefixed/assets/js/iwt-core.js:162
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:162
+msgid "Recommended ({count})"
+msgstr "Recommandé ({count})"
+
+#. translators: {count}: number of info checks
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:117
+#: vendor-prefixed/assets/js/iwt-core.js:163
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:163
+msgid "Info ({count})"
+msgstr "Informations ({count})"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:118
+#: vendor-prefixed/assets/js/iwt-core.js:250
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:250
+msgid "All"
+msgstr "Tout"
+
+#: vendor-prefixed/cokama/tools-core/src/Strings.php:119
+msgid "A previous scan was interrupted. Resume where it left off?"
+msgstr "Un scan précédent a été interrompu. Tu sais où ça s'est arrêté ?"
+
+#: vendor-prefixed/assets/js/iwt-core.js:383
+#: vendor-prefixed/cokama/tools-core/assets/js/iwt-core.js:383
+msgid "Request failed"
+msgstr "La demande a échoué"

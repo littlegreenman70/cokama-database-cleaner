@@ -1,0 +1,28 @@
+.cokama-dc-progress {
+	height: 8px;
+	background: #dcdcde;
+	border-radius: 4px;
+	max-width: 32rem;
+	margin: 0.5rem 0 1rem;
+}
+.cokama-dc-progress span {
+	display: block;
+	height: 8px;
+	width: 0;
+	background: #2271b1;
+	border-radius: 4px;
+}
+#cokama-dc-preview {
+	margin: 1.5rem 0;
+}
+#cokama-dc-error {
+	margin: 1rem 0;
+}
+#cokama-dc-scan .cokama-dc-count .spinner {
+	float: none;
+	margin: 0;
+}
+#cokama-dc-scan .description {
+	display: inline-block;
+	max-width: 40rem;
+}
